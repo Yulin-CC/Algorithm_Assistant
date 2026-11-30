@@ -42,3 +42,23 @@
   - `room.py` 的 `watch` 遇到写给自己的留言只打印，不退出。短等 `listen` 仍会退出。`READY` / `ABSENT` 仍退出。
   - 长盯的 `watch` 挂在组长这条对话上。运维只核进程和日志。回执且活还在，不新开运维。
   - 子代理 `Couldn't start`：组长自己核一次，同一轮不要连开。下一轮核对等到下一次 `CHECK`。
+
+---
+
+## 4 子代理断在最后一轮工具调用（2026-11-30）
+
+- **现象**：不是掉线，也不是服务器挂了。子代理把活干完，断在「发出 tool_use 之后」那一步，状态 `error`，明细 `Agent turn stopped after repeated resume attempts made no progress`。组长当时不知道活干完没有，只能自己上服务器逐项验收，多花一轮往返。
+- **本工作区实测（185 条子代理记录）**：30 条这样断、4 条 `Connection failed repeatedly`、151 条正常。30 条里没有一条是「说完话再断」，全部断在工具调用之后：SSH 16、`CallDynamicTool` 4、`Read` 3、本地 Shell 5、`StrReplace` 1。
+- **速率对照**：失败组工具调用中位 1.9 次/分钟，成功组 4.7 次/分钟。按工种看 `generalPurpose` 35%、ops 10%、data 3%、project / train / test 0–8% —— 通用的、靠远程 Shell 的最容易撞上。
+- **两个典型案例**
+  - 11-29 `train-engineer`（`d21d453c`）：建票、四份 yaml、两份词表 09:48–09:55 全部完成，09:56 断在第 17 次轮询词表进度。活是齐的，一句没交回。
+  - 11-23 `project-engineer`（`417e2c22`）：连续 9 次只读探测，第 10 次断。票还没写完，组长后来自己补的口径。
+- **根因**：远程命令没有硬超时。`ConnectTimeout` 只管 TCP 建连，卡在 banner 交换阶段会无限期挂住，客户端拿不到新的工具结果，几轮 resume 都没进展，整轮判死。
+- **2026-11-30 已改**
+  - `skills/tool-remote_link` 补「硬超时（子代理里必须加）」一节，给 `Start-Job` + `Wait-Job -Timeout` + 清残留 ssh 的完整写法。
+  - 新增 `skills/tool-remote_link/util/rssh.ps1`：单条命令或本地脚本上传执行，默认 20 秒超时、重试 3 次、超时清残留；本机文件先统一成 LF 再传（CRLF 会让远端 bash 报 `exit: 0` 这种怪错）。实测：正常命令、脚本带参、远端 `exit N` 透传、不可达主机超时四条路径都对。
+  - 常驻规则「交接」加两条：边干边落盘（每子步骤往 `todo.md` 追一行 + 长跑写 `tmp/<票>-state.txt`）、远程命令一律走硬超时。常驻规则「派工」加一条：`no progress` 先看盘不要先重派；派工里写清走 `rssh.ps1`。
+  - `ROOM-PROTOCOL.md` §5 重写：区分 `Connection failed` 与 `no progress`，给「先核盘 → 产物齐就当完成 → 半成品补派 → 同一轮不连派」四步处置。
+  - 五份工程师手册各补本工种口径：ops 探活走硬超时、每次追一行；data / train / test 每子步骤落盘（train 特别写明建票、四份 yaml、两份词表分别落行）；project 探盘每核清一项就写进 `require.md`，一轮不超过三步。
+  - 根 `README.md` §5.1 把两种断线的区别摊成表。
+- **仍未解决**：这是模型层/客户端的重试上限，本地改不掉。能做的只有「断掉也不丢进度」，所以落盘那条比超时那条更重要。

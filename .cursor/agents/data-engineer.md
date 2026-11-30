@@ -35,8 +35,10 @@ description: >-
 
 ## 4 交接
 
-  - 进度：有票只写该票 `todo.md`。
+  - 进度：有票只写该票 `todo.md`。**每完成一个子步骤就追一行** `[HH:MM] <步骤> 完成`，带产物路径和条数；长跑（打标、出 cache、合并）同时写 `tmp/<票>-state.txt`，一行当前阶段和计数。
   - 交回组长：产物路径（`draft/`、`jsons-det-pre`、`jsons-seg-pre`、sample 叠图等）、类名、是否已人审、blocked、建议的下一棒工种。坏图坏标签按常驻规则「交接」处理。
+  - 远程命令走硬超时：`powershell -NoProfile -File REPO/skills/tool-remote_link/util/rssh.ps1 -Script <本地脚本> -TimeoutSec <秒>`。裸 `ssh` 卡在 banner 交换会无限期挂住，整轮被判「没有进展」，活干完也交不回。超时按一次失败重试，别改成干等。
+  - 一次别把多步探测攒成一棒。三步以内一棒；再多就分段，每段先落盘再继续。
   - 下一棒若是算法仓训练：不要自己开训，把数据根和划分写进 todo 交给组长派 `train-engineer`。
   - 缺环境或杂活：写入 todo 的 blocked，交回组长。组长派运维装好后再派回。
 

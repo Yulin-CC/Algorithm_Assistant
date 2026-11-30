@@ -37,6 +37,8 @@ description: >-
   - 按项目工单版式写 `require/require.md`。每一步同一套字段。模型、权重只抄地图、交接或用户原话。
   - `todo.md` 只做进度：`phase: 待确认`，Checklist 指向 require 的 S1、S2，不抄目录表。不要在用户点头前把 `phase` 改 `run`。
   - `.skill/SKILL.md` 不写叶路径。
+  - 探盘走硬超时：`powershell -NoProfile -File REPO/skills/tool-remote_link/util/rssh.ps1 -Script <本地脚本> -TimeoutSec <秒>`。裸 `ssh` 卡在 banner 交换会无限期挂住，这一棒被判「没有进展」就没了，票还没写。同一轮探盘不超过三步；再多就先把已核到的写进 `require.md`，再继续下一批。
+  - 边核边写：每核清一项（目录名、张数、名单行数、字段形态）就落进 `require.md` 对应那一节，不要攒到最后一次性成文。断在中途时，组长读这份半成品也知道核到哪了。
   - 写成票后交回组长。子代理看不到主对话，不要自己向用户确认执行空格。用户是在本对话点名 `/project-engineer` 时，可以在这里确认现在拍板，再把已齐的步骤写实。
 
 ## 4 禁止

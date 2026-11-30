@@ -55,7 +55,7 @@
 | `agent-source_adapt` | 把上游一个功能切进指定仓库。派工写明仓库、commit、功能名。不整包升级，不开训。日常三槽仍不改上游。 |
 | `agent-smart_image` | 图像理解、掩膜/框三档质量判断、漏检补标和 adjust 调整。叶子 `0-General/0-SmartImage`。不改原标注。 |
 | `tool-build_env` | 给任意叶配 Python：uv 建 venv → 按需 CUDA/torch → 再装 `PKGS`。conda / 裸 pip 仅备选。 |
-| `tool-remote_link` | 本机 Windows ↔ 远端 Ubuntu。主机以 `workarea/link.md` 已确认行为准。SSH、上传核对。 |
+| `tool-remote_link` | 本机 Windows ↔ 远端 Ubuntu。主机以 `workarea/link.md` 已确认行为准。SSH、上传核对。子代理里的远程命令走 `util/rssh.ps1`（硬超时，防整轮被判「没有进展」）。 |
 | `standard-git_repo` | git 仓库规范。建仓库 / `git init` / 上版本控制走分类、`.gitignore` 三分法、首次基线；提交远程 / push / 同步 GitLab 走凭据校验、脱敏、推送。含密钥红线与回滚。 |
 | `standard-*` | README / 脚本 / skill 写法、数据集合并等规范。给 git 克隆看的项目首页只用 `standard-create_readme_git`，平时 README 仍用 `standard-create_readme`。 |
 

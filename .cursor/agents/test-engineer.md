@@ -59,6 +59,8 @@ description: >-
 ## 6 交接
 
   - 报告：写在对应 `_demo_eval` 槽（或用户指定路径）。有客户票时进度只写该票 `todo.md`。测完还要把同一份 `testlog.md` 放到模型备份目录根上（见第 7 节和第 8 节）。
+  - **边测边落盘**：每跑完一条线（指标 / 可视化 / 上一版对照）就往 `todo.md` 追一行 `[HH:MM] <线> 完成 <产物路径>`。评测常是长跑，汇报断在最后一轮很常见，盘上有这一行组长就能直接接手。
+  - **远程命令走硬超时**：`powershell -NoProfile -File REPO/skills/tool-remote_link/util/rssh.ps1 -Script <本地脚本> -TimeoutSec <秒>`。裸 `ssh` 卡在 banner 交换会无限期挂住，整轮被判「没有进展」，报告没写出来就断了。
   - **可视化落点**：`vis/`、`crops/` 这类图片产物写到该数据集根下的 `repro/<模型名>-<yymmdd>[-<后缀>]/`，不堆在票的 `0-results/`。票 `0-results/` 只放 `testlog.md` 和指标文件。报告里写清 `repro/` 的绝对路径。
   - 交回组长：报告路径、Testdir 指标（若跑了；新版本含上一版对照表）、Feedback 与 Testdir 的可视化模式、建议（下一棒是补数还是改配置/再训）。写清现象、范围、建议的下一棒工种。坏图坏标签按常驻规则「交接」处理。
   - 缺环境或杂活：写入 todo 的 blocked，按常驻规则「交接」交回组长。
