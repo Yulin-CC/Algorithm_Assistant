@@ -71,7 +71,6 @@ disable-model-invocation: true
   | CD 校验 | `cd_image_tiling.py` | cropped 切片 |
   | CD 训练 | `convert_json2mask.py` | json polygon → `label/` mask |
   | CD 训练 | `split.py --layout cd` | `train.txt` / `val.txt`（文件名） |
-| CD 人审 | `review_server.py` | 起本机小服务，逐张看 review 三批图，F 键标记需人工标注 |
 
     ```bash
     "$PY" util/convert_json2txt.py --dataset "<data_root>" --yaml classes.yaml --task detect
@@ -98,24 +97,6 @@ disable-model-invocation: true
     "$PY" util/gt_rectify.py apply --out "<scene>/repro/<模型>/<版本>/误检" --dry-run
     "$PY" util/weak_label_report.py --gt-dir "<gt>" --pre-dir "<pre>" --alias alias.yaml --iou 0.30
     ```
-
-### 3.2 CD 人审小服务
-
-  变化检测预标注收尾用：三批图（`1-fit` / `2-fixed` / `3-wrong`）逐张过一遍，按 **F** 把「需人工标注」的对移进 `manual/vismask/`。
-
-    ```bash
-    "$PY" util/review_server.py --root "<review 根目录>" --port 8811
-    ```
-
-  | 键 | 作用 |
-  | --- | --- |
-  | `A` / `D` | 上一张 / 下一张（到头循环） |
-  | `F` | 把 `NN_<stem>.jpg` 从当前批移到 `<root>/manual/vismask/`，`marked.csv` 追加 `name,来源目录,时间`，页面自动跳下一张 |
-
-  - 浏览器开 `http://127.0.0.1:8811`；顶部下拉切 `1-fit` / `2-fixed` / `3-wrong`。
-  - 只监听 `127.0.0.1`；`--host` / `--port` 可改，`--root` 不填时用本机当前票的 review 路径。
-  - 纯标准库（`http.server`），不装包；`Ctrl+C` 或关掉终端即停。
-  - 标记完由 Agent 把对应 `A/ + B/ + jsons/` 拷进 `<root>/manual/`，供标注软件改。
 
 ---
 
