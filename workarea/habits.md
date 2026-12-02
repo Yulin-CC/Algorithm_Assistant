@@ -93,15 +93,6 @@
 - 来源：明确要求
 - 状态：已确认
 
-### 新版本怎么归档
-
-- 场景：训完或测完要把模型备份到本机
-- 习惯：按已有那套目录拷，不另发明格式。样板是 `/path/to/models\[ChangeDetect]-SAMCD_Building-2611-v1.4`
-- 默认行为：备份根用户给（这台已用 `/path/to/models`）。工程名目录里放 `checkpoint/`（`best.pth`、`checkpoint_last.pth`、events、`results.txt`、命名好的 onnx）、`config/`、`vis/`、`train.log`。训练工程师拷训练包；测试工程师把 `testlog.md` 写在该目录根上，分析报告可以后补。不把权重单独丢进算法仓 `weights/`
-- 例外：用户这轮指定别的备份根或只要权重
-- 来源：明确要求
-- 状态：已确认
-
 ## 工作流程
 
 ### 当天任务在哪
