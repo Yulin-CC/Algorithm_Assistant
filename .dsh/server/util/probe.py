@@ -20,6 +20,8 @@ from servers_io import (
     servers_config_path,
 )
 
+ULTRA_SERVICE = "UltralyticsVLM"
+
 MODEL_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAM_CONFIG_PATH = os.path.join(MODEL_ROOT, "config", "sam.json")
 
@@ -35,12 +37,22 @@ def sam_url() -> str:
         return ""
 
 
+def probe_ultralytics_vlm() -> bool:
+    try:
+        from ultralytics_vlm_client import UltralyticsVLMClient
+
+        client = UltralyticsVLMClient()
+        return client.health_check()
+    except Exception:
+        return False
+
+
 def parse_args():
     p = argparse.ArgumentParser(description="探测 vLLM / SAM；不下模型")
     p.add_argument("--skip-sam", action="store_true", help="只测 vLLM（分类 / detect-groundingpi）")
     p.add_argument(
         "--service", default="",
-        help="按 name/id/model 探测该条目（如 GroundingPI）；空则要求 default",
+        help="按 name/id/model 探测该条目（如 GroundingPI、UltralyticsVLM）；空则要求 default",
     )
     return p.parse_args()
 
@@ -59,11 +71,19 @@ def main() -> int:
     target = find_service(want) if want else get_default_service()
     target_ok = False
     label = "service" if want else "default"
+    ultra_ok = probe_ultralytics_vlm()
+    print(f"ultralytics: {os.path.join(MODEL_ROOT, 'config', 'ultralytics_platform.json')}")
+    print(f"  [{'ok' if ultra_ok else 'FAIL'}] {ULTRA_SERVICE} (需 ULTRALYTICS_API_KEY)")
+
     if want and not target:
         print(f"{label}: 找不到 {want!r}")
     elif target:
-        hit = next((s for s in rows if s.get("id") == target.get("id")), None)
-        target_ok = bool(hit and hit.get("ok"))
+        name = str(target.get("name") or "")
+        if name == ULTRA_SERVICE:
+            target_ok = ultra_ok
+        else:
+            hit = next((s for s in rows if s.get("id") == target.get("id")), None)
+            target_ok = bool(hit and hit.get("ok"))
         print(f"{label}: {target.get('name')} → {'ok' if target_ok else 'FAIL'}")
     else:
         print("default: 无")

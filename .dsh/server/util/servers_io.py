@@ -156,3 +156,11 @@ def probe_services(timeout: float = 2.5) -> List[Dict[str, Any]]:
                 base = next((x for x in services if x["id"] == sid), {})
                 results[sid] = {**base, "ok": False}
     return [results.get(s["id"], {**s, "ok": False}) for s in services]
+
+
+try:
+    from local_env import load_env_files as _load_local_env
+
+    _load_local_env()
+except Exception:
+    pass
