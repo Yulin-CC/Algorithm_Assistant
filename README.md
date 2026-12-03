@@ -35,12 +35,12 @@
 - **任务隔离。** 基于独立任务的工作，如大型数据处理等临时任务，会单独开一张客户票，记下数据、步骤和进度，与项目工作区分开。
 - **习惯学习。** 持续观察并积累用户的开发习惯与技术偏好，让助手逐渐理解你的工作方式，并在后续任务中主动适配。
 
-这个仓库同时维护两个版本，同源但文件不共用：
+当前的 Agent 版本支持：
 
-- `main`（当前分支）—— [Cursor](https://cursor.com) 版，规则在 `.cursor/rules/`，技能与叶子在 `.cursor/`。
-- `dsh` —— DeepSeek Harness（DSH）版，规则是仓库根 `AGENTS.md`，技能与叶子在 `.dsh/`。
+- `main`—— [Cursor](https://cursor.com) 版，当前默认。
+- `dsh` —— [DeepseekHarness](https://www.deepseek.com/en/harness/)版，拉取仓库后，切换分支 `git clone -b dsh`。
 
-取 DSH 版：`git clone -b dsh`。其他 Agent 工具的使用者也可以先试着初始化试试看~
+其他 Agent 工具的使用者也可以先试着初始化试试看~
 
 ---
 
