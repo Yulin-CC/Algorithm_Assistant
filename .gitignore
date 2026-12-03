@@ -11,3 +11,7 @@ room.md
 online.json
 .room.lock
 online.json.tmp
+
+# 密钥与凭据（与 skills/standard-git_repo §1 一致）
+.env
+workarea/.env

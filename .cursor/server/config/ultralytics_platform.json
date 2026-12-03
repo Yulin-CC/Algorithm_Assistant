@@ -1,0 +1,10 @@
+{
+  "name": "Ultralytics Platform VLM",
+  "base_url": "https://api.ultralytics.com/v1",
+  "predict_path": "/predict",
+  "model": "vlm-4b",
+  "models": ["vlm-2b", "vlm-4b"],
+  "api_key_env": ["ULTRALYTICS_API_KEY", "ULTRA_API_KEY"],
+  "max_upload_bytes": 4500000,
+  "default": false
+}

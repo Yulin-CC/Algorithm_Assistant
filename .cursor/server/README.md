@@ -17,6 +17,7 @@
 | --- | --- | --- | --- | --- |
 | [Qwen VLM](services/qwen.md) | 8081 | `qwen3.8-27b`（默认）、`qwen3.6-35b-a3b` | `config/vllm_server.json` | 识图、分类、定档后的描述 |
 | [GroundingPI](services/groundingpi.md) | 8082 | `groundingpi` | `config/vllm_server.json` | 预标默认后端、补标定位 |
+| [Ultralytics VLM](services/ultralytics-vlm.md) | HTTPS | `vlm-4b` / `vlm-2b` | `config/ultralytics_platform.json` | 云端托管出框（类 GroundingPI，要 API key） |
 | [Triton SAM](services/triton-sam.md) | 6621 (gRPC) | `sam_vit_h_encoder` / `sam_vit_h_decoder` | `config/sam.json` | 分割补边、变化检测报点加 SAM |
 
 默认识图模型是 Qwen3.8-27B，即 `vllm_server.json` 里 `default: true` 那条。GroundingPI 不是默认。
@@ -56,12 +57,15 @@ py -3 server/util/probe.py --service GroundingPI --skip-sam
 server/
 ├── README.md          # 本文件
 ├── services/          # 一服务一篇：端口、模型名、注意点、现状
-├── config/            # vllm_server.json、sam.json（地址唯一权威）
+├── config/            # vllm_server.json、local_env.json、ultralytics_platform.json、sam.json
 ├── util/              # 客户端与探活
 │   ├── probe.py
 │   ├── servers_io.py
 │   ├── vllm_client.py
 │   ├── groundingpi_client.py
+│   ├── ultralytics_vlm_client.py
+│   ├── local_env.py
+│   ├── platform_io.py
 │   ├── sam_client.py
 │   └── common.py
 └── ledger/

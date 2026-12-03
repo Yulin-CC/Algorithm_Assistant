@@ -52,7 +52,10 @@ from sam_client import (
     polygon_to_bbox_pts,
 )
 from groundingpi_client import GroundingPIClient, parse_boxes as parse_gpi_boxes
+from ultralytics_vlm_client import UltralyticsVLMClient
 from vllm_client import extract_json_object
+
+LOCATE_CHOICES = ("gpi", "ultra")
 
 
 SYSTEM_BOX = (
@@ -510,6 +513,24 @@ def _make_gpi(base_url="", model="", timeout=600, thinking=False):
     return client, client.model
 
 
+def _make_ultra(model="", timeout=600, api_key=""):
+    client = UltralyticsVLMClient(model=model, api_key=api_key, timeout=timeout)
+    if not client.health_check():
+        raise RuntimeError("Ultralytics VLM 不可用（检查 ULTRALYTICS_API_KEY 与网络）")
+    return client, client.model
+
+
+def _make_locator(locate="gpi", base_url="", model="", timeout=600, thinking=False, api_key=""):
+    mode = (locate or "gpi").strip().lower()
+    if mode not in LOCATE_CHOICES:
+        raise SystemExit(f"--locate 须为 {'/'.join(LOCATE_CHOICES)}")
+    if mode == "ultra":
+        if str(thinking or "off").strip().lower() == "on":
+            print("⚠ Ultralytics VLM 忽略 --thinking")
+        return _make_ultra(model, timeout, api_key)
+    return _make_gpi(base_url, model, timeout, thinking)
+
+
 def _as_point_list(data):
     if isinstance(data, list):
         return data
@@ -786,6 +807,33 @@ def _rows_to_boxes(rows, classes, w: int, h: int) -> list:
             "confidence": parse_confidence(row),
         })
     return out
+
+
+def ultra_boxes(client: UltralyticsVLMClient, image_abs: str, classes) -> list:
+    rgb = _read_rgb(image_abs)
+    h, w = rgb.shape[:2]
+    rows = []
+    for rec in client.locate(image_abs, classes):
+        label = canonical_label(rec.get("label"), classes)
+        box = rec.get("box") or []
+        if not label or len(box) < 4:
+            continue
+        conf = rec.get("confidence")
+        rows.append({
+            "label": label,
+            "box": list(box),
+            "bbox_2d": [],
+            "point": box_center(box),
+            "confidence": "high" if conf is None else parse_confidence({"confidence": conf}),
+        })
+    return _nms_boxes(rows, iou_thr=BOX_NMS_IOU)
+
+
+def locator_boxes(locator, locate: str, image_abs: str, classes) -> list:
+    mode = (locate or "gpi").strip().lower()
+    if mode == "ultra":
+        return ultra_boxes(locator, image_abs, classes)
+    return gpi_boxes(locator, image_abs, classes)
 
 
 def gpi_boxes(client: GroundingPIClient, image_abs: str, classes) -> list:
@@ -1400,7 +1448,7 @@ def _format_timing(timing: dict) -> str:
     return " ".join(parts)
 
 
-def annotate_file(gpi, sam, image_abs: str, classes, task: str, direct_box=False, boxed=None, gate="off"):
+def annotate_file(gpi, sam, image_abs: str, classes, task: str, direct_box=False, boxed=None, gate="off", locate="gpi"):
     t_all = time.perf_counter()
     timing = {"gpi": 0.0, "sam": 0.0}
     rgb = _read_rgb(image_abs)
@@ -1409,7 +1457,7 @@ def annotate_file(gpi, sam, image_abs: str, classes, task: str, direct_box=False
     mode = "off" if use_direct else gate_mode(gate)
     if boxed is None:
         t0 = time.perf_counter()
-        boxed = gpi_boxes(gpi, image_abs, classes)
+        boxed = locator_boxes(gpi, locate, image_abs, classes)
         timing["gpi"] = _elapsed(t0)
     instances = []
     sam_error = ""
@@ -1520,19 +1568,23 @@ def cmd_sample(args):
         "gate": args.gate,
     })
 
-    gpi, model_name = _make_gpi(args.base_url, args.model, args.timeout, getattr(args, "thinking", "off"))
+    locate = getattr(args, "locate", "gpi")
+    gpi, model_name = _make_locator(
+        locate, args.base_url, args.model, args.timeout,
+        getattr(args, "thinking", "off"), getattr(args, "api_key", ""),
+    )
     sam = None if task == "detect" else make_client()
     sam_url = "-" if sam is None else get_default_sam()["url"]
     print(
         f"sample 待标注: {n} / 共 {len(files)}（task={task}, classes={classes}, "
-        f"groundingpi={model_name}, sam={sam_url}, gate={args.gate}, "
+        f"locate={locate}, model={model_name}, sam={sam_url}, gate={args.gate}, "
         f"thinking={getattr(args, 'thinking', 'off')}）"
     )
 
     def _one(path):
         stem = Path(path).stem
         try:
-            rec = annotate_file(gpi, sam, path, classes, task, gate=args.gate)
+            rec = annotate_file(gpi, sam, path, classes, task, gate=args.gate, locate=locate)
         except Exception as e:
             print(f"⚠ {stem}: {e}")
             rec = {
@@ -1680,16 +1732,20 @@ def cmd_run(args):
             continue
         jobs.append(path)
 
+    locate = getattr(args, "locate", "gpi")
     if from_dir:
         gpi, model_name = None, "from-jsons"
     else:
-        gpi, model_name = _make_gpi(args.base_url, args.model, args.timeout, getattr(args, "thinking", "off"))
+        gpi, model_name = _make_locator(
+            locate, args.base_url, args.model, args.timeout,
+            getattr(args, "thinking", "off"), getattr(args, "api_key", ""),
+        )
     sam = None if (direct_box or task == "detect") else make_client()
     print(
         f"run 待标注: {len(jobs)}（跳过已有 {n_skip}，本批 {len(files)}，"
         f"task={task}, jsons={jsons_rel}, direct_box={direct_box}, "
         f"from_jsons={from_jsons or '-'}, gate={'off' if from_dir else getattr(args, 'gate', 'off')}, "
-        f"thinking={getattr(args, 'thinking', 'off')}, model={model_name}）"
+        f"thinking={getattr(args, 'thinking', 'off')}, locate={locate}, model={model_name}）"
     )
 
     n_fail = 0
@@ -1712,6 +1768,7 @@ def cmd_run(args):
             gpi, sam, path, classes, task,
             direct_box=direct_box, boxed=seed,
             gate="off" if from_dir else getattr(args, "gate", "off"),
+            locate=locate,
         )
         if rec.get("error") and not rec.get("instances"):
             raise RuntimeError(rec["error"])
@@ -1769,11 +1826,16 @@ def cmd_image(args):
         hint_overrides=parse_hint_args(getattr(args, "hint", None)),
         en_overrides=parse_hint_args(getattr(args, "en_label", None)),
     )
-    gpi, model_name = _make_gpi(args.base_url, args.model, args.timeout, getattr(args, "thinking", "off"))
+    locate = getattr(args, "locate", "gpi")
+    gpi, model_name = _make_locator(
+        locate, args.base_url, args.model, args.timeout,
+        getattr(args, "thinking", "off"), getattr(args, "api_key", ""),
+    )
     sam = None if task == "detect" else make_client()
     rec = annotate_file(
         gpi, sam, os.path.abspath(args.image), classes, task,
         gate=args.gate,
+        locate=locate,
     )
     out = {
         "image": rec["image_abs"],
@@ -1833,7 +1895,12 @@ def _add_shared(p, require_dataset=True, require_classes=False):
     p.add_argument("--task", default="", help="detect | segment")
     p.add_argument("--classes", default="", required=require_classes, help="类别，逗号分隔")
     p.add_argument("--base_url", default="", help="空则读 vllm_server.json 的 GroundingPI")
-    p.add_argument("--model", default="")
+    p.add_argument("--model", default="", help="gpi=groundingpi；ultra=vlm-4b（见 ultralytics_platform.json）")
+    p.add_argument(
+        "--locate", choices=LOCATE_CHOICES, default="gpi",
+        help="出框后端：gpi=GroundingPI；ultra=Ultralytics Platform VLM",
+    )
+    p.add_argument("--api-key", default="", help="Ultralytics API key；空则读环境变量 ULTRALYTICS_API_KEY")
     p.add_argument("--timeout", type=int, default=600)
     p.add_argument("--workers", type=int, default=2)
     p.add_argument("--force", action="store_true")

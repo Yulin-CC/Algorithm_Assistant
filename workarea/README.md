@@ -8,6 +8,7 @@
 | --- | --- |
 | 一个算法仓或一种服务怎么从零搭起来（源码、环境、权重、验证） | 仓库根 `buildenv/` |
 | 服务端口、模型名、请求方式 | `.cursor/server/` |
+| 本机 API token（Ultralytics、HF 等） | `workarea/.env`（模板 `.env.example`，说明 `secrets.md`） |
 
 所以换新机器时，`workarea/` 重写，`buildenv/` 和 `server/` 不动。
 
@@ -37,6 +38,8 @@ workarea/
 │   ├── projects.md      # SAM-CD、YOLO26、Qwen/GroundingPI
 │   └── docs.md          # uv venv、长活怎么跑、不要动的东西
 ├── link.md              # 主机、目录对应、启动脚本、权重目录
+├── secrets.md           # 本机密钥怎么放、怎么读
+├── .env.example         # 复制为 .env 后填写（.env 不进 git）
 └── habits.md            # 个人习惯画像：已确认的长期偏好
 ```
 
@@ -51,7 +54,8 @@ workarea/
 - 主机、目录对应、启动脚本、权重目录：改 `link.md`。
 - 仓或服务怎么从零搭：改仓库根 `buildenv/<仓名>.md`，不写这里。vLLM 系与 Triton 系各一份。
 - 服务端口、模型名、请求方式：改 `.cursor/server/` 下的文件，不在这里写。
-- 程序读的地址：改 `.cursor/server/config/vllm_server.json` 和 `sam.json`。
+- 程序读的地址：改 `.cursor/server/config/vllm_server.json` 和 `sam.json`（**不写 API key**）。
+- 本机密钥：改 `workarea/.env`；变量清单见 `secrets.md`、`server/config/local_env.json`。只改 `.env.example` 当模板，不把真实 key 写进 `workarea/` 其它 md。
 - 初始化步骤：只改 `.cursor/agents/require.md`，这里不放副本。
 - 个人习惯：改 `habits.md`。只由组长改。用户改口标已确认；观察中不当依据。不写某张票的路径和张数。路径仍写 `link.md` 和 `env-*`。
 - 当日便签路径：改 `env-local/docs.md`。

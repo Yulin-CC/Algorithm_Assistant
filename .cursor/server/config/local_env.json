@@ -1,0 +1,30 @@
+{
+  "env_files": ["workarea/.env", ".env"],
+  "groups": [
+    {
+      "id": "ultralytics",
+      "keys": ["ULTRALYTICS_API_KEY", "ULTRA_API_KEY"],
+      "doc": "Ultralytics Platform：VLM 出框 POST /v1/predict"
+    },
+    {
+      "id": "huggingface",
+      "keys": ["HF_TOKEN", "HUGGING_FACE_HUB_TOKEN"],
+      "doc": "Hugging Face：huggingface-cli、部分权重下载"
+    },
+    {
+      "id": "modelscope",
+      "keys": ["MODELSCOPE_API_TOKEN", "MODELSCOPE_SDK_TOKEN"],
+      "doc": "ModelScope：snapshot_download 等"
+    },
+    {
+      "id": "github",
+      "keys": ["GH_TOKEN", "GITHUB_TOKEN"],
+      "doc": "GitHub CLI（gh）；git push 仍优先 ~/.git-credentials"
+    },
+    {
+      "id": "gitlab",
+      "keys": ["GITLAB_TOKEN", "GL_TOKEN"],
+      "doc": "GitLab API / 部分 gh 式脚本"
+    }
+  ]
+}

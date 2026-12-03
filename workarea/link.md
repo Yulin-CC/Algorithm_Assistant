@@ -6,6 +6,8 @@
 
 主机、目录、服务地址都还没确认。没确认的地址不要沿用到别的机器。
 
+本机 API token、下载凭据等：**`workarea/.env`**（模板 `workarea/.env.example`，说明 `workarea/secrets.md`）。不进 git。
+
 Windows 不起 vLLM / SAM。新的服务在第 3 节加一行：启动脚本绝对路径和权重目录。按次脚本也写在第 3 节。服务是否在跑看 `server/ledger/runs.md`。
 
 ---
