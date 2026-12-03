@@ -2,7 +2,7 @@
 
 # 🧭 视觉算法工程师助手
 
-**依托 DeepSeek Harness 的适配视觉算法工程师的 Agent 助手**
+**依托 Cursor 与 DeepSeek Harness 的适配视觉算法工程师的 Agent 助手**
 
 <p>
   <img src="https://img.shields.io/badge/技能-20-64748b?style=flat-square" alt="技能 20">
@@ -35,7 +35,7 @@
 - **任务隔离。** 基于独立任务的工作，如大型数据处理等临时任务，会单独开一张客户票，记下数据、步骤和进度，与项目工作区分开。
 - **习惯学习。** 持续观察并积累用户的开发习惯与技术偏好，让助手逐渐理解你的工作方式，并在后续任务中主动适配。
 
-本仓是 DeepSeek Harness 版；Cursor 版在隔壁 `Algorithm_Assistant/`，两边结构同源、文件不共用。移植对照见 [MIGRATION.md](MIGRATION.md)。
+本仓是 DeepSeek Harness 版；Cursor 版在同一个 GitHub 仓的 `main` 分支（本机是隔壁 `Algorithm_Assistant/`），两边结构同源、文件不共用。移植对照见 [MIGRATION.md](MIGRATION.md)。
 
 ---
 
