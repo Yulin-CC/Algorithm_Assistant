@@ -68,6 +68,24 @@
 - 来源：明确要求
 - 状态：已确认
 
+### 新票的数据路径怎么写
+
+- 场景：在 YOLOE 工作区开新票、写票内 `data/` 和 yaml 的 `path:`
+- 习惯：数据根按 `TrainSet/`、`_cache/`、`TestSet/1-index|2-infer` 分层命名；票内 `data/` 固定四件 `0-YOLO.yaml`、`0-Grounding.yaml`、`train-yolo_dataset/`、`val-yolo_dataset/`
+- 默认行为：写绝对路径、用分层里的现名。不写重排前的旧长名（`trainset`、`valset`、`(YOLO)(GDVAL)`、`(YOLO)(GDTEST)`），也不建软链接去兼容旧名
+- 例外：用户这轮点名要用旧目录
+- 来源：明确要求（2026-12-04）
+- 状态：已确认
+
+### 词表跟着票走
+
+- 场景：开一张新的训练票，或给老票补词表
+- 习惯：每张票的 `config/` 自带 `vocab/`（两份 json）与 `mobileclip:blt/`（两份 pt），不共用仓根 `config/`
+- 默认行为：在票内生成（`--output-dir "$TICKET/config/mobileclip:blt"`），由 `util/0-train.sh` 导出 `YOLOE_EMBED_DIR` / `YOLOE_NEG_VOCAB` 指到票内；不让两张票共用一个词表目录，也不靠仓根默认值。v1.0–v1.4 老票仍读仓根
+- 例外：用户这轮点名要复用某份现成词表
+- 来源：明确要求（2026-12-04）
+- 状态：已确认
+
 ## 环境与资源
 
 ### 工程师用哪个模型
@@ -91,6 +109,15 @@
 - 状态：已确认
 
 ## 交付与文档
+
+### 模型归档收什么
+
+- 场景：训完或测完要把一版模型归档到备份根
+- 习惯：就是把票内 `config/`、`data/`、`logs/` 按原结构照搬，再加 `checkpoint/`（权重两件 + `args.yaml` + `results.csv`）和 `testlog.md`；`vis/` 可选
+- 默认行为：照票内原样拷，不重写、不改名、不改 yaml；票内 `logs/` 只有 `.gitkeep` 时，日志从 `runs/0-train/logs/<工程名>.log` 取同名那份。不收 `rules/`、`weights/`、`Customer.md` 与运行期配置快照；要留的单独放备份根下 `_unused-<日期>-<工程名>/`。数据本体不进归档
+- 例外：用户这轮点名要收某样额外的（比如可视化）
+- 来源：明确要求（2026-12-04）
+- 状态：已确认
 
 ### 中间结果怎么留
 

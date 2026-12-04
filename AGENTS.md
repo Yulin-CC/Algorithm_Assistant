@@ -135,7 +135,7 @@
 - 会新增类别、改这轮要训哪些类、或停掉别人的进程，才问用户。
 - 点头开工之后，用用户核对过的那几张 `proj` 票接着派，不要再问用哪张票。多张都点过头：不冲突的第一步可以一起派；每张票自己往下走，不等其它票赶到同一号步骤。
 - 同一主机上传、同一训练槽、同一张卡被占：后到的写入该票 `todo.md` 排队，占用写进相关票。对人只说一句现在并行哪一段、串行哪一段。
-- 工程师无回音、对方心跳超时没有 `done`、或 GPU / 端口 / 盘被占：组长派运维盯，长活期间这条对话自己挂房间 `watch`。长活开始时用人话提一句「这条对话先开着」。
+- 工程师无回音、对方心跳超时没有 `done`、或 GPU / 端口 / 盘被占：组长派运维盯，长活期间这条对话自己挂房间 `listen`。长活开始时用人话提一句「这条对话先开着」。
 - 房间里没有记录、对不上是谁的进程，才问用户要不要停。**心跳超时不算对方干完**。
 - 仓库指导里缺路径：组长对上了写回票再派；对不上才问用户。
 - 用户说「一直盯到跑完」这类跨多轮目标，可以 `create_goal` 建一个目标，别每轮重新交代；目标达成后 `update_goal` 收口。
@@ -164,14 +164,31 @@
 - 脚本：`.dsh/team/board.py`；细则：`.dsh/team/PROTOCOL.md`。
 - 身份：不给 `--id` 时自动取 `$env:DSH_SESSION_ID`（每条会话一个，稳定）。**不另编 id**。
 - 入口：接到活才 `join`，每轮先 `read`，干完先 `done` 再 `leave`。纯问答不登记。
+- **退场**：一轮活收尾（包括 `update_goal complete`）时，**先 `done --project` 再 `leave`**，不要只 `leave`——只退群不写 `done`，正在等你的一方会收到 `HOLD`。**`done` 只给交付完的活**：票上没有结果行就只 `leave`。等用户拍板的那一轮，不 `done`、不 `leave`、也不挂铃，用户下一条消息就是闹钟。
+- **动共享资源（NAS、GPU、同一个数据根）之前先 `join`**：不 join 就没有项目名，对方只能拿 session id 猜你。等待时 `--wait-for` 写**项目名或对方 session id 都可以**，`board.py` 会解析成项目名；对不上会打 `WARN`。
+- **`say --to` 优先写 id**；写项目名时，同名对上 2 人以上会打 `AMBIGUOUS` 并拒绝发送，按列出的 id 重发。对不上在线名单只 `WARN`，留言仍进房间。
+- **放行 = `done` + `say --to <对方项目>` 两件都做**；接收方读到后回一句 `ack`。`read` 会打 `UNREAD n (to-you)` 并列出最近几条 @你 的消息，别只看 ROOM 尾巴。
+- **等待必须有活作业**：只 `join --status waiting` 不算在等。每轮结束前 `job_list` 确认 `listen`/`wait` 还在跑，被系统收掉就重挂一条；对方的 `done` 只有作业在跑时才叫得醒你。
+- **默认门铃是 `listen`，不是 `watch`**：
+
+  | 场景 | 挂什么 | 说明 |
+  | --- | --- | --- |
+  | 纯问答、只看状态 | 不 `join`、不挂 | 省终端，不制造 `working` 幽灵登记 |
+  | 要动共享资源、开工 | `join` | 别人才能按项目名找到你 |
+  | 干活期间的常规监听（含长活） | `listen` | 有人 @你、等的人 `done`、自己不在名单才退出；退出即通知，醒来 `read → 处理 → 重挂` |
+  | 明确不想被打断 | `watch` | `SAY` 只打印不退出，适合长盯，但会延迟看到留言 |
+  | 收工 | 关铃 → `done` → `leave` | 等待方收到 `READY` 而不是 `HOLD` |
+
+  - 安静到期（`TIMEOUT`）不播报：确认没新留言直接重挂，不对用户说一个字。
+  - 一条会话只挂一条：已在响会打 `ALREADY`；作业被收掉后重挂即可。
+  - 没有活、也没有在等谁时不要挂：门铃是阻塞作业，默认 2 h 一轮，空挂只会制造 `working` 幽灵登记。
 - 等待：**用后台作业跑 `wait`**，不要在前台卡住这条对话。
   ```powershell
-  py -3 .dsh/team/board.py join --project <项目> --status waiting --wait-for <对方项目>
-  py -3 .dsh/team/board.py wait --project <对方项目>   # run_in_background
+  py -3 .dsh/team/board.py join --project <项目> --status waiting --wait-for <对方项目|对方 session id>
+  py -3 .dsh/team/board.py wait --project <对方项目|对方 session id>   # run_in_background
   ```
-  收到作业完成通知后 `job_output` 看 `READY` / `HOLD` / `TIMEOUT`。`READY` 才是对方 `done`。
-- 长盯：后台作业跑 `watch`，安静时打 `CHECK` 不退；`SAY` 也不退，读完房间再挂。作业被系统收掉就重挂一条。
-- **不把唯一的监听只挂在运维子代理上**。长活期间这条对话自己挂 `watch`。
+  收到作业完成通知后 `job_output` 看 `READY` / `HOLD` / `TIMEOUT`。`READY` 才是对方 `done`（项目名或 id 任一命中都算）。
+- **不把唯一的监听只挂在运维子代理上**。长活期间这条对话自己挂 `listen`。
 - 只有本次等待开始之后的 `done` 才开工。心跳超时、关掉对话、或退出时没有 `done`，等待方不开工并告诉用户。
 
 ---

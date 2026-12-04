@@ -10,6 +10,7 @@ customer/
 room.md
 online.json
 .room.lock
+.room.bell.json
 online.json.tmp
 
 # 密钥与凭据（与 skills/standard-git-repo §1 一致）

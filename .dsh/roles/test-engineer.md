@@ -53,7 +53,7 @@
   - **可视化落点**：`vis/`、`crops/` 这类图片产物写到该数据集根下的 `repro/<模型名>-<yymmdd>[-<后缀>]/`，不堆在票的 `0-results/`。票 `0-results/` 只放 `testlog.md` 和指标文件。报告里写清 `repro/` 的绝对路径。
   - 交回组长：报告路径、Testdir 指标（若跑了；新版本含上一版对照表）、Feedback 与 Testdir 的可视化模式、建议（下一棒是补数还是改配置/再训）。写清现象、范围、建议的下一棒工种。坏图坏标签按 `AGENTS.md`「交接」处理。
   - 缺环境或杂活：写入 todo 的 blocked，按 `AGENTS.md`「交接」交回组长。
-  - 报告按下面第 7 节写。不新写模板引擎。不负责把 `checkpoint/` `config/` `vis/` `train.log` 拷进备份根，那是训练归档。
+  - 报告按下面第 7 节写。不新写模板引擎。不负责把 `checkpoint/` `config/` `data/` `logs/` `vis/` 拷进备份根，那是训练归档。
 
 ## 7 报告格式（testlog.md）
 
@@ -75,4 +75,4 @@
 
 ## 8 模型备份里的报告
 
-  目录结构与各文件归谁见该仓 `0-Agent-demo/SKILL.md` 的「归档」节；你只交 `testlog.md`，放工程名目录根，不进 `checkpoint/`。备份根见派工或 `workarea/env-local/docs.md`（这台是 `/path/to/models`）。训练包（`checkpoint/`、`config/`、`vis/`、`train.log`）应已在；缺了交回组长派训练补拷。分析报告可以后补，先不要挡住归档。
+  目录结构与各文件归谁见该仓 `0-Agent-demo/SKILL.md` 的「归档」节；你只交 `testlog.md`，放工程名目录根，不进 `checkpoint/`。备份根见派工或 `workarea/env-local/docs.md`（这台是 `/path/to/models`）。训练包（`checkpoint/`、`config/`、`data/`、`logs/`，`vis/` 可选）应已在；缺了交回组长派训练补拷。分析报告可以后补，先不要挡住归档。

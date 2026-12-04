@@ -9,6 +9,7 @@
 import argparse
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime, timedelta
@@ -27,8 +28,10 @@ STALE = timedelta(minutes=45)
 KEEP = 200
 WAIT_MAX = 2 * 60 * 60
 WATCH_MAX = 12 * 60 * 60
-POLL = 20
+POLL = 5
 BEAT_EVERY = 20 * 60
+# 一条会话同时只挂一条门铃；pid 活着就算还在响
+BELL = os.path.join(ROOT, ".room.bell.json")
 
 
 def resolve_id(args):
@@ -175,17 +178,113 @@ def online_same_project(leaders, project):
     return [item for item in leaders if project_key(item.get("project")) == key]
 
 
+def match_leaders(leaders, target, exclude_id=""):
+    """按 id 或项目名找在线的人；同名项目会返回多条，交给调用方拒绝。"""
+    raw = (target or "").strip()
+    if not raw:
+        return []
+    key = project_key(raw)
+    hits = []
+    for item in leaders:
+        if exclude_id and item.get("id") == exclude_id:
+            continue
+        if item.get("id") == raw or project_key(item.get("project")) == key:
+            hits.append(item)
+    return hits
+
+
+#-------------#
+# 门铃单实例：同一会话只许挂一条 listen / watch
+#-------------#
+def pid_alive(pid):
+    try:
+        pid = int(pid)
+    except (TypeError, ValueError):
+        return False
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        import ctypes
+
+        handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)  # QUERY_LIMITED_INFORMATION
+        if not handle:
+            return False
+        ctypes.windll.kernel32.CloseHandle(handle)
+        return True
+    try:
+        os.kill(pid, 0)
+        return True
+    except OSError:
+        return False
+
+
+def _bell_read():
+    if not os.path.isfile(BELL):
+        return {}
+    try:
+        with open(BELL, encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _bell_write(data):
+    tmp = BELL + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as handle:
+        json.dump(data, handle, ensure_ascii=False, indent=2)
+        handle.write("\n")
+    os.replace(tmp, BELL)
+
+
+def bell_acquire(agent_id):
+    """抢本会话的门铃位。进程还活着才算占用；死了就接管。"""
+    with RoomLock():
+        data = _bell_read()
+        item = data.get(agent_id) or {}
+        if item and item.get("pid") != os.getpid() and pid_alive(item.get("pid")):
+            return False
+        data[agent_id] = {"pid": os.getpid()}
+        _bell_write(data)
+    return True
+
+
+def bell_release(agent_id):
+    with RoomLock():
+        data = _bell_read()
+        if (data.get(agent_id) or {}).get("pid") == os.getpid():
+            data.pop(agent_id, None)
+            _bell_write(data)
+
+
 #-------------#
 # 命令
 #-------------#
+def resolve_wait_for(leaders, wait_for):
+    """wait_for 允许写项目名或 session id；能对上在线名单就统一成项目名，并把 id 一起带回去。
+
+    对不上时保留原文：可能是对方还没 join，等它上线后按项目名仍能匹配。
+    """
+    raw = (wait_for or "").strip()
+    if not raw:
+        return "", ""
+    for item in leaders:
+        if item.get("id") == raw:
+            return item.get("project") or raw, raw
+    for item in leaders:
+        if project_key(item.get("project")) == project_key(raw):
+            return item.get("project") or raw, item.get("id") or ""
+    return raw, ""
+
+
 def cmd_join(args):
     project = args.project.strip()
     if not project:
         print("NEED project")
         return 1
     status = args.status
-    wait_for = (args.wait_for or "").strip()
-    if status == "waiting" and not wait_for:
+    wait_for_raw = (args.wait_for or "").strip()
+    if status == "waiting" and not wait_for_raw:
         print("NEED wait-for")
         return 1
     with RoomLock():
@@ -193,6 +292,7 @@ def cmd_join(args):
         lines = load_lines()
         leaders, lines = sweep(leaders, lines)
         current = find_leader(leaders, resolve_id(args))
+        wait_for, wait_for_id = resolve_wait_for(leaders, wait_for_raw)
         stamp = now_text()
         same_wait = (
             current
@@ -208,8 +308,10 @@ def cmd_join(args):
             "status": status,
             "task": " ".join((args.task or "").split()),
             "wait_for": wait_for if status == "waiting" else "",
+            "wait_for_id": wait_for_id if status == "waiting" else "",
             "resources": split_resources(args.resources),
             "since": since,
+            "last_read": stamp,
             "heartbeat": stamp,
         }
         if same_wait and current.get("hold_until"):
@@ -221,6 +323,12 @@ def cmd_join(args):
         save_leaders(leaders)
         save_lines(lines)
     print(f"JOINED {project} {status}")
+    print("TIP 挂监听：py -3 .dsh/team/board.py listen   （后台作业；收到 @你 的 say 或对方 done 就退出并通知你）")
+    if status == "waiting" and wait_for_raw != wait_for:
+        suffix = f" (id={wait_for_id})" if wait_for_id else ""
+        print(f"WAIT-FOR {wait_for_raw} -> {wait_for}{suffix}")
+    elif status == "waiting" and wait_for_raw.startswith("session-"):
+        print(f"WARN wait-for 是 session id，但现在不在线: {wait_for_raw}；等它上线后按项目名等更稳")
     return 0
 
 
@@ -243,17 +351,29 @@ def cmd_say(args):
     if not text:
         print("NEED text")
         return 1
-    if args.to:
-        text = f"to={args.to.strip()} {text}"
+    target = (args.to or "").strip()
+    me = resolve_id(args)
     with RoomLock():
         leaders = load_leaders()
         lines = load_lines()
         leaders, lines = sweep(leaders, lines)
-        current = find_leader(leaders, resolve_id(args))
+        if target and project_key(target) != "all":
+            hits = match_leaders(leaders, target, exclude_id=me)
+            if len(hits) > 1:
+                save_leaders(leaders)
+                save_lines(lines)
+                print(f"AMBIGUOUS --to {target} 对上 {len(hits)} 个人，按名字喊会叫错，请改用 id：")
+                for item in hits:
+                    print(f"  {item.get('project')} | id={item.get('id')}")
+                return 2
+            if not hits:
+                print(f"WARN --to {target} 现在不在线，留言仍写进房间，等它上线按名字仍能收到。")
+        payload = f"to={target} {text}" if target else text
+        current = find_leader(leaders, me)
         project = current.get("project") if current else "-"
         if current:
             touch(current)
-        append_event(lines, project, resolve_id(args), "say", text)
+        append_event(lines, project, me, "say", payload)
         save_leaders(leaders)
         save_lines(lines)
     print("SAID")
@@ -314,35 +434,78 @@ def cmd_whoami(args):
     return 0
 
 
+def say_targets(text):
+    """say 的 to=xxx 前缀；没写就是广播。"""
+    match = re.match(r"^to=(\S+)\s+", text or "")
+    return match.group(1) if match else ""
+
+
+def say_is_to(text, project, agent_id):
+    target = say_targets(text)
+    if not target:
+        return True
+    key = project_key(target)
+    return key in (project_key(project), "all", project_key(agent_id))
+
+
+def unread_events(lines, project, agent_id, after, kind="say"):
+    found = []
+    for line in lines:
+        event = parse_event(line)
+        if not event or event["time"] <= after:
+            continue
+        if kind and event["kind"] != kind:
+            continue
+        if event["kind"] == "say" and not say_is_to(event["text"], project, agent_id):
+            continue
+        found.append(event)
+    return found
+
+
 def cmd_read(args):
     with RoomLock():
         leaders = load_leaders()
         lines = load_lines()
         leaders, lines = sweep(leaders, lines)
+        unread = 0
+        latest = []
         if resolve_id(args):
             current = find_leader(leaders, resolve_id(args))
             if current:
+                try:
+                    since = parse_time(current.get("last_read") or current.get("since") or "")
+                except ValueError:
+                    since = datetime.now()
+                events = unread_events(lines, current.get("project"), resolve_id(args), since)
+                unread = len(events)
+                latest = [event["raw"] for event in events[-3:]]
+                current["last_read"] = now_text()
                 touch(current)
         save_leaders(leaders)
         save_lines(lines)
         tail = lines[-40:]
     print("ONLINE")
     print("\n".join(format_online(leaders)))
+    print(f"UNREAD {unread}" + (" (to-you)" if unread else ""))
+    for raw in latest:
+        print(f"  {raw}")
     print("ROOM")
     print("\n".join(tail) if tail else "(空)")
     return 0
 
 
 def later_events(lines, project, kind, after):
+    """按项目名或 session id 匹配事件；两者任一相等即算（wait 写 id 也不会永远等不到 done）。"""
     found = []
     key = project_key(project)
     for line in lines:
         event = parse_event(line)
         if not event or event["time"] <= after:
             continue
-        if project_key(event["project"]) != key or event["kind"] != kind:
+        if event["kind"] != kind:
             continue
-        found.append(event)
+        if project_key(event["project"]) == key or project_key(event["id"]) == key:
+            found.append(event)
     return found
 
 
@@ -402,12 +565,16 @@ def cmd_wait(args):
         time.sleep(interval)
 
 
-def addressed_to(event, agent_id):
+def addressed_to(event, agent_id, project=None):
     if not event or event["kind"] != "say" or event["id"] == agent_id:
         return False
     text = event["text"]
-    token = f"to={agent_id}"
-    return text == token or text.startswith(token + " ")
+    match = re.match(r"^to=(\S+)\s+", text or "")
+    if not match:
+        return True
+    target = match.group(1)
+    key = project_key(target)
+    return key in (project_key(agent_id), project_key(project or ""), "all")
 
 
 def fresh_say(event, say_after, skip_equal, printed):
@@ -428,7 +595,7 @@ def listen_until(args, timeout, quiet="TIMEOUT", hold_say=False):
         return 1
     deadline = time.time() + timeout
     next_beat = time.time()
-    say_after = datetime.now()
+    say_after = None
     skip_equal = True
     printed = set()
     while True:
@@ -442,15 +609,32 @@ def listen_until(args, timeout, quiet="TIMEOUT", hold_say=False):
                 save_lines(lines)
                 print("ABSENT", flush=True)
                 return 1
+            #-------------#
+            # 门铃死了再挂，空档里的留言也要补：游标取 max(last_alarm, last_read, since)
+            #-------------#
+            if say_after is None:
+                marks = [
+                    current.get("last_alarm"),
+                    current.get("last_read"),
+                    current.get("since"),
+                ]
+                parsed = []
+                for mark in marks:
+                    try:
+                        parsed.append(parse_time(mark or ""))
+                    except ValueError:
+                        pass
+                say_after = max(parsed) if parsed else datetime.now()
             if time.time() >= next_beat:
                 touch(current)
                 next_beat = time.time() + beat_every
             says = []
+            project_name = current.get("project") if current else ""
             for line in lines:
                 event = parse_event(line)
                 if not fresh_say(event, say_after, skip_equal, printed):
                     continue
-                if addressed_to(event, resolve_id(args)):
+                if addressed_to(event, resolve_id(args), project_name):
                     says.append(event)
             done = []
             wait_for = (current.get("wait_for") or "").strip()
@@ -460,6 +644,10 @@ def listen_until(args, timeout, quiet="TIMEOUT", hold_say=False):
                 except ValueError:
                     after = say_after
                 done = later_events(lines, wait_for, "done", after)
+            if says:
+                current["last_alarm"] = max(event["time"] for event in says).strftime(
+                    "%Y-%m-%d %H:%M:%S"
+                )
             save_leaders(leaders)
             save_lines(lines)
         if says:
@@ -484,7 +672,14 @@ def listen_until(args, timeout, quiet="TIMEOUT", hold_say=False):
 
 def cmd_listen(args):
     timeout = args.timeout if args.timeout is not None else WAIT_MAX
-    return listen_until(args, timeout, quiet="TIMEOUT")
+    me = resolve_id(args)
+    if not bell_acquire(me):
+        print(f"ALREADY 门铃还在响（id={me}），同时只挂一条。")
+        return 1
+    try:
+        return listen_until(args, timeout, quiet="TIMEOUT")
+    finally:
+        bell_release(me)
 
 
 def cmd_watch(args):
@@ -493,20 +688,27 @@ def cmd_watch(args):
     if cycle <= 0 or total <= 0:
         print("NEED positive timeout and max")
         return 1
-    end = time.time() + total
-    while True:
-        left = end - time.time()
-        if left <= 0:
-            print("TIMEOUT watch still quiet", flush=True)
-            return 3
-        code = listen_until(
-            args, max(1, int(min(cycle, left))), quiet="CHECK", hold_say=True
-        )
-        if code != 3:
-            return code
-        if time.time() >= end:
-            print("TIMEOUT watch still quiet", flush=True)
-            return 3
+    me = resolve_id(args)
+    if not bell_acquire(me):
+        print(f"ALREADY 门铃还在响（id={me}），同时只挂一条。")
+        return 1
+    try:
+        end = time.time() + total
+        while True:
+            left = end - time.time()
+            if left <= 0:
+                print("TIMEOUT watch still quiet", flush=True)
+                return 3
+            code = listen_until(
+                args, max(1, int(min(cycle, left))), quiet="CHECK", hold_say=True
+            )
+            if code != 3:
+                return code
+            if time.time() >= end:
+                print("TIMEOUT watch still quiet", flush=True)
+                return 3
+    finally:
+        bell_release(me)
 
 
 #-------------#

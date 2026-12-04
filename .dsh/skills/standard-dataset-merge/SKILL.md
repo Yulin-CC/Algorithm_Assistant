@@ -88,6 +88,7 @@ description: >-
   - **注意**：执行前确认 `classes.yaml`（YOLO）等依赖文件是否存在；多子目录/多年份共用**同一份** `names` 顺序，保证 class id 一致。
   - **注意**：`generate_sam_masks.py` 输入是带 **bbox** 的 COCO JSON（`--json-path`）+ `images/`（`--img-path`），**不是** `.cache`。默认权重优先 `yoloe-main/weights/sam2.1_hiera_large.pt`，可用 `--checkpoint` 覆盖；默认 `--gpus 0,1,2,3`。密框图请加 **`--batch`**（单图框很多时按块推理，降低显存峰值）。调用前确认 **sam2** 环境可用。
   - **注意**：`convert_json2coco.py` 默认读 `jsons-GD_yoloe/`。`convert_geoai2coco.py` 仍读 LabelMe `jsons/`，再写成训练 JSON。
+  - **注意**：`convert_json2coco.py` 的输出名是 **`<input>/<project>_segm.json`**（`--project train` → `train_segm.json`）。要 YOLOE 训练那套 `train_segm_yoloe.json`，必须显式 `--project train_segm_yoloe --output <input>/train_segm_yoloe.json`，否则会多出一个 `train_segm_yoloe_segm.json`。
   - **注意**：`grounding_generate_cache.py` **唯一依赖 ultralytics**；调用前须询问用户 **yoloe 环境是否已装好**，确认后在 yoloe 环境中执行：
 
     ```bash
