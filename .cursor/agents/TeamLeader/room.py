@@ -1,14 +1,15 @@
 """
 # @Author: Yullin
 # @Date: 2026-11-17
-# @Description: 组长房间。按项目登记在岗、留言、标记干完，并边续心跳边听写给自己的留言。watch 遇到留言只打印，不退出
-# @Command: py -3 .cursor/agents/TeamLeader/room.py listen --id <AgentID>
-# @Command: py -3 .cursor/agents/TeamLeader/room.py watch --id <AgentID>
+# @Description: 组长房间。按项目登记在岗、留言、标记干完；listen 是后台门铃，有人 @你 或等的人 done 就退出叫醒组长
+# @Command: py -3 .cursor/agents/TeamLeader/room.py join --id <AgentID> --project <项目>
+# @Command: py -3 .cursor/agents/TeamLeader/room.py listen --id <AgentID>   （挂后台，不要在前台等）
 """
 
 import argparse
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime, timedelta
@@ -24,17 +25,33 @@ LOCK = os.path.join(ROOT, ".room.lock")
 STALE = timedelta(minutes=45)
 KEEP = 200
 WAIT_MAX = 2 * 60 * 60
+QUIET_MAX = 12 * 60 * 60
 WATCH_MAX = 12 * 60 * 60
-POLL = 20
+POLL = 5
 BEAT_EVERY = 20 * 60
+ALARM_TTL = 120
 
 
 def now_text():
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 
+def now_mark():
+    """游标用毫秒，避开「同一秒里已经看过的留言又被门铃响一次」。"""
+    return datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")
+
+
 def parse_time(text):
     return datetime.strptime(text, "%Y-%m-%d %H:%M:%S")
+
+
+def parse_mark(text):
+    for fmt in ("%Y-%m-%d %H:%M:%S.%f", "%Y-%m-%d %H:%M:%S"):
+        try:
+            return datetime.strptime(text or "", fmt)
+        except ValueError:
+            continue
+    return None
 
 
 def project_key(name):
@@ -45,6 +62,10 @@ def split_resources(text):
     if not text:
         return []
     return [part.strip() for part in text.split(",") if part.strip()]
+
+
+def resolve_id(args):
+    return (getattr(args, "id", None) or os.environ.get("TEAM_AGENT_ID") or "").strip()
 
 
 #-------------#
@@ -104,7 +125,8 @@ def load_lines():
     if not os.path.isfile(ROOM):
         return []
     with open(ROOM, encoding="utf-8") as handle:
-        return [line.rstrip("\n") for line in handle if line.strip()]
+        # 旧房间被写进过 \x00 填充，逐行剔掉，免得整行被当成有效留言
+        return [text for text in (line.replace("\x00", "").rstrip("\n") for line in handle) if text.strip()]
 
 
 def save_lines(lines):
@@ -170,24 +192,159 @@ def online_same_project(leaders, project):
 
 
 #-------------#
+# 定向匹配：id 是电话号，项目名只是别名
+#-------------#
+def say_targets(text):
+    match = re.match(r"^to=(\S+)\s+", text or "")
+    return match.group(1) if match else ""
+
+
+def match_leaders(leaders, target, exclude_id=""):
+    raw = (target or "").strip()
+    if not raw:
+        return []
+    exact = [item for item in leaders if item.get("id") == raw and item.get("id") != exclude_id]
+    if exact:
+        return exact
+    key = project_key(raw)
+    return [
+        item
+        for item in leaders
+        if project_key(item.get("project")) == key and item.get("id") != exclude_id
+    ]
+
+
+def say_is_to(text, agent_id, project):
+    """没写 to= 是广播；to=all 是广播；否则按 id 或项目名匹配。"""
+    target = say_targets(text)
+    if not target:
+        return True
+    if target == agent_id:
+        return True
+    if project_key(target) in ("all", project_key(project)):
+        return True
+    return False
+
+
+def unread_events(lines, project, agent_id, after):
+    found = []
+    for line in lines:
+        event = parse_event(line)
+        if not event or event["time"] <= after:
+            continue
+        if event["kind"] != "say":
+            continue
+        if event["id"] == agent_id:
+            continue
+        if not say_is_to(event["text"], agent_id, project):
+            continue
+        found.append(event)
+    return found
+
+
+def resolve_wait_for(leaders, wait_for):
+    raw = (wait_for or "").strip()
+    if not raw:
+        return "", ""
+    for item in leaders:
+        if item.get("id") == raw:
+            return item.get("project") or raw, raw
+    for item in leaders:
+        if project_key(item.get("project")) == project_key(raw):
+            return item.get("project") or raw, item.get("id") or ""
+    return raw, ""
+
+
+def later_events(lines, project, kind, after):
+    """项目名或 session id 任一命中都算（wait 写 id 也不会永远等不到 done）。"""
+    found = []
+    key = project_key(project)
+    for line in lines:
+        event = parse_event(line)
+        if not event or event["time"] <= after:
+            continue
+        if event["kind"] != kind:
+            continue
+        if project_key(event["project"]) == key or project_key(event["id"]) == key:
+            found.append(event)
+    return found
+
+
+#-------------#
+# 一人一闹钟
+#-------------#
+def claim_path(agent_id):
+    safe = re.sub(r"[^0-9A-Za-z._-]", "_", agent_id or "unknown")
+    return os.path.join(ROOT, f".alarm-{safe}")
+
+
+class AlarmClaim:
+    """同一个 AgentID 同时只留一个门铃，免得两条都响把人叫两遍。"""
+
+    def __init__(self, agent_id):
+        self.path = claim_path(agent_id)
+        self.acquired = False
+
+    def acquire(self):
+        try:
+            if os.path.isfile(self.path) and time.time() - os.path.getmtime(self.path) < ALARM_TTL:
+                return False
+        except OSError:
+            pass
+        with open(self.path, "w", encoding="utf-8") as handle:
+            handle.write(str(os.getpid()))
+        self.acquired = True
+        return True
+
+    def beat(self):
+        if not self.acquired:
+            return
+        try:
+            os.utime(self.path, None)
+        except OSError:
+            pass
+
+    def release(self):
+        if not self.acquired:
+            return
+        self.acquired = False
+        try:
+            os.remove(self.path)
+        except OSError:
+            pass
+
+
+def clear_claim(agent_id):
+    try:
+        os.remove(claim_path(agent_id))
+    except OSError:
+        pass
+
+
+#-------------#
 # 命令
 #-------------#
 def cmd_join(args):
     project = args.project.strip()
+    agent_id = resolve_id(args)
+    if not agent_id:
+        print("NEED --id（开场没注入 AgentID 就先不登记，不要另编）")
+        return 1
     if not project:
         print("NEED project")
         return 1
     status = args.status
-    wait_for = (args.wait_for or "").strip()
-    if status == "waiting" and not wait_for:
+    wait_for_raw = (args.wait_for or "").strip()
+    if status == "waiting" and not wait_for_raw:
         print("NEED wait-for")
         return 1
+    stamp = now_text()
     with RoomLock():
         leaders = load_leaders()
         lines = load_lines()
         leaders, lines = sweep(leaders, lines)
-        current = find_leader(leaders, args.id)
-        stamp = now_text()
+        current = find_leader(leaders, agent_id)
+        wait_for, wait_for_id = resolve_wait_for(leaders, wait_for_raw)
         same_wait = (
             current
             and current.get("status") == "waiting"
@@ -197,33 +354,56 @@ def cmd_join(args):
         )
         since = current.get("since") if same_wait else stamp
         record = {
-            "id": args.id,
+            "id": agent_id,
             "project": project,
             "status": status,
             "task": " ".join((args.task or "").split()),
             "wait_for": wait_for if status == "waiting" else "",
+            "wait_for_id": wait_for_id if status == "waiting" else "",
             "resources": split_resources(args.resources),
             "since": since,
+            "last_read": now_mark(),
+            "last_alarm": now_mark(),
             "heartbeat": stamp,
         }
         if same_wait and current.get("hold_until"):
             record["hold_until"] = current["hold_until"]
         if current:
-            leaders = [item for item in leaders if item.get("id") != args.id]
+            leaders = [item for item in leaders if item.get("id") != agent_id]
         leaders.append(record)
-        append_event(lines, project, args.id, "join", f"{status} {record['task']}".strip())
+        append_event(lines, project, agent_id, "join", f"{status} {record['task']}".strip())
+        twins = [
+            item.get("id")
+            for item in leaders
+            if item.get("id") != agent_id and project_key(item.get("project")) == project_key(project)
+        ]
         save_leaders(leaders)
         save_lines(lines)
     print(f"JOINED {project} {status}")
+    if twins:
+        print(f"WARN 项目名重复：{project} 还在 {' / '.join(twins)} 名下。")
+        print("     按名字喊会失败，请改用 id 点名。")
+    print("TIP 挂门铃（后台）：py -3 .cursor/agents/TeamLeader/room.py listen --id " + agent_id)
+    print("    有 @你 的留言、或你等的人 done，它才退出；退出后先 read 再重挂。")
+    if status == "waiting" and wait_for_raw != wait_for:
+        suffix = f" (id={wait_for_id})" if wait_for_id else ""
+        print(f"WAIT-FOR {wait_for_raw} -> {wait_for}{suffix}")
+    return 0
+
+
+def cmd_whoami(args):
+    agent_id = resolve_id(args)
+    print(agent_id or "(未注入 AgentID)")
     return 0
 
 
 def cmd_beat(args):
+    agent_id = resolve_id(args)
     with RoomLock():
         leaders = load_leaders()
         lines = load_lines()
         leaders, lines = sweep(leaders, lines)
-        current = find_leader(leaders, args.id)
+        current = find_leader(leaders, agent_id)
         if current:
             touch(current)
         save_leaders(leaders)
@@ -233,21 +413,36 @@ def cmd_beat(args):
 
 
 def cmd_say(args):
+    agent_id = resolve_id(args)
     text = " ".join(args.text.split())
+    if not agent_id:
+        print("NEED --id")
+        return 1
     if not text:
         print("NEED text")
         return 1
-    if args.to:
-        text = f"to={args.to.strip()} {text}"
+    target = (args.to or "").strip()
     with RoomLock():
         leaders = load_leaders()
         lines = load_lines()
         leaders, lines = sweep(leaders, lines)
-        current = find_leader(leaders, args.id)
+        if target and project_key(target) != "all":
+            hits = match_leaders(leaders, target, exclude_id=agent_id)
+            if len(hits) > 1:
+                print(f"AMBIGUOUS --to {target} 对上 {len(hits)} 个人，按名字喊会叫错，请改用 id：")
+                for item in hits:
+                    print(f"  {item.get('project')} | id={item.get('id')}")
+                save_leaders(leaders)
+                save_lines(lines)
+                return 2
+            if not hits:
+                print(f"WARN --to {target} 现在不在线，留言仍写进房间，等它上线按名字仍能收到。")
+        current = find_leader(leaders, agent_id)
         project = current.get("project") if current else "-"
         if current:
             touch(current)
-        append_event(lines, project, args.id, "say", text)
+        payload = f"to={target} {text}" if target else text
+        append_event(lines, project, agent_id, "say", payload)
         save_leaders(leaders)
         save_lines(lines)
     print("SAID")
@@ -255,7 +450,11 @@ def cmd_say(args):
 
 
 def cmd_done(args):
+    agent_id = resolve_id(args)
     project = args.project.strip()
+    if not agent_id:
+        print("NEED --id")
+        return 1
     if not project:
         print("NEED project")
         return 1
@@ -263,10 +462,10 @@ def cmd_done(args):
         leaders = load_leaders()
         lines = load_lines()
         leaders, lines = sweep(leaders, lines)
-        current = find_leader(leaders, args.id)
+        current = find_leader(leaders, agent_id)
         if current:
             touch(current)
-        append_event(lines, project, args.id, "done", "")
+        append_event(lines, project, agent_id, "done", "")
         save_leaders(leaders)
         save_lines(lines)
     print(f"DONE {project}")
@@ -274,17 +473,22 @@ def cmd_done(args):
 
 
 def cmd_leave(args):
+    agent_id = resolve_id(args)
     reason = " ".join((args.reason or "").split()) or "leave"
+    if not agent_id:
+        print("NEED --id")
+        return 1
     with RoomLock():
         leaders = load_leaders()
         lines = load_lines()
         leaders, lines = sweep(leaders, lines)
-        current = find_leader(leaders, args.id)
+        current = find_leader(leaders, agent_id)
         if current:
-            leaders = [item for item in leaders if item.get("id") != args.id]
-            append_event(lines, current.get("project"), args.id, "leave", reason)
+            leaders = [item for item in leaders if item.get("id") != agent_id]
+            append_event(lines, current.get("project"), agent_id, "leave", reason)
         save_leaders(leaders)
         save_lines(lines)
+    clear_claim(agent_id)
     print("LEFT" if current else "ABSENT")
     return 0
 
@@ -304,39 +508,44 @@ def format_online(leaders):
 
 
 def cmd_read(args):
+    agent_id = resolve_id(args) or (args.id or "").strip()
     with RoomLock():
         leaders = load_leaders()
         lines = load_lines()
         leaders, lines = sweep(leaders, lines)
-        if args.id:
-            current = find_leader(leaders, args.id)
-            if current:
-                touch(current)
+        unread = 0
+        latest = []
+        current = find_leader(leaders, agent_id) if agent_id else None
+        if current:
+            since = parse_mark(current.get("last_read") or current.get("since")) or datetime.now()
+            events = unread_events(lines, current.get("project") or "", agent_id, since)
+            unread = len(events)
+            latest = [event["raw"] for event in events[-3:]]
+            current["last_read"] = now_mark()
+            current["last_alarm"] = now_mark()
+            touch(current)
         save_leaders(leaders)
         save_lines(lines)
         tail = lines[-40:]
+        waiting = current.get("wait_for") if current else ""
     print("ONLINE")
     print("\n".join(format_online(leaders)))
+    print(f"UNREAD {unread}" + (" (to-you)" if unread else ""))
+    for raw in latest:
+        print(f"  {raw}")
+    if waiting:
+        print(f"WAIT_FOR {waiting}")
     print("ROOM")
     print("\n".join(tail) if tail else "(空)")
     return 0
 
 
-def later_events(lines, project, kind, after):
-    found = []
-    key = project_key(project)
-    for line in lines:
-        event = parse_event(line)
-        if not event or event["time"] <= after:
-            continue
-        if project_key(event["project"]) != key or event["kind"] != kind:
-            continue
-        found.append(event)
-    return found
-
-
 def cmd_wait(args):
+    agent_id = resolve_id(args)
     project = args.project.strip()
+    if not agent_id:
+        print("NEED --id")
+        return 1
     if not project:
         print("NEED project")
         return 1
@@ -348,7 +557,7 @@ def cmd_wait(args):
             leaders = load_leaders()
             lines = load_lines()
             leaders, lines = sweep(leaders, lines)
-            current = find_leader(leaders, args.id)
+            current = find_leader(leaders, agent_id)
             if not current:
                 save_leaders(leaders)
                 save_lines(lines)
@@ -364,6 +573,7 @@ def cmd_wait(args):
             if done and current.get("status") == "waiting":
                 current["status"] = "working"
                 current["wait_for"] = ""
+                current["wait_for_id"] = ""
                 current["hold_until"] = ""
             elif not done:
                 try:
@@ -391,25 +601,8 @@ def cmd_wait(args):
         time.sleep(interval)
 
 
-def addressed_to(event, agent_id):
-    if not event or event["kind"] != "say" or event["id"] == agent_id:
-        return False
-    text = event["text"]
-    token = f"to={agent_id}"
-    return text == token or text.startswith(token + " ")
-
-
-def fresh_say(event, say_after, skip_equal, printed):
-    if not event or event["raw"] in printed:
-        return False
-    if event["time"] < say_after:
-        return False
-    if skip_equal and event["time"] == say_after:
-        return False
-    return True
-
-
-def listen_until(args, timeout, quiet="TIMEOUT", hold_say=False):
+def listen_loop(args, timeout, quiet="TIMEOUT listen still quiet", hold_say=False, claim=None):
+    agent_id = resolve_id(args)
     interval = args.interval if args.interval is not None else POLL
     beat_every = args.beat if args.beat is not None else BEAT_EVERY
     if beat_every <= 0 or beat_every >= int(STALE.total_seconds()):
@@ -417,85 +610,120 @@ def listen_until(args, timeout, quiet="TIMEOUT", hold_say=False):
         return 1
     deadline = time.time() + timeout
     next_beat = time.time()
-    say_after = datetime.now()
-    skip_equal = True
+    say_after = None
     printed = set()
-    while True:
-        with RoomLock():
-            leaders = load_leaders()
-            lines = load_lines()
-            leaders, lines = sweep(leaders, lines)
-            current = find_leader(leaders, args.id)
-            if not current:
+    own_claim = claim is None
+    if own_claim:
+        claim = AlarmClaim(agent_id)
+        if not claim.acquire():
+            print(f"ALREADY 门铃还在响（id={agent_id}），同时只挂一个。")
+            return 1
+    try:
+        while True:
+            with RoomLock():
+                leaders = load_leaders()
+                lines = load_lines()
+                leaders, lines = sweep(leaders, lines)
+                current = find_leader(leaders, agent_id)
+                if not current:
+                    save_leaders(leaders)
+                    save_lines(lines)
+                    print("ABSENT", flush=True)
+                    return 1
+                if say_after is None:
+                    marks = [
+                        current.get("last_alarm"),
+                        current.get("last_read"),
+                        current.get("since"),
+                    ]
+                    parseable = [mark for mark in (parse_mark(text) for text in marks) if mark]
+                    say_after = max(parseable) if parseable else datetime.now()
+                if time.time() >= next_beat:
+                    touch(current)
+                    next_beat = time.time() + beat_every
+                says = []
+                project_name = current.get("project") or ""
+                for line in lines:
+                    event = parse_event(line)
+                    if not event or event["raw"] in printed:
+                        continue
+                    if event["time"] <= say_after:
+                        continue
+                    if event["kind"] != "say" or event["id"] == agent_id:
+                        continue
+                    if not say_is_to(event["text"], agent_id, project_name):
+                        continue
+                    says.append(event)
+                done = []
+                wait_for = (current.get("wait_for") or "").strip()
+                if current.get("status") == "waiting" and wait_for:
+                    try:
+                        after = parse_time(current.get("since") or "")
+                    except ValueError:
+                        after = say_after
+                    done = later_events(lines, wait_for, "done", after)
+                if says:
+                    current["last_alarm"] = max(event["time"] for event in says).strftime(
+                        "%Y-%m-%d %H:%M:%S"
+                    )
                 save_leaders(leaders)
                 save_lines(lines)
-                print("ABSENT", flush=True)
-                return 1
-            if time.time() >= next_beat:
-                touch(current)
-                next_beat = time.time() + beat_every
-            says = []
-            for line in lines:
-                event = parse_event(line)
-                if not fresh_say(event, say_after, skip_equal, printed):
-                    continue
-                if addressed_to(event, args.id):
-                    says.append(event)
-            done = []
-            wait_for = (current.get("wait_for") or "").strip()
-            if current.get("status") == "waiting" and wait_for:
-                try:
-                    after = parse_time(current.get("since") or "")
-                except ValueError:
-                    after = say_after
-                done = later_events(lines, wait_for, "done", after)
-            save_leaders(leaders)
-            save_lines(lines)
-        if says:
-            for event in says:
-                print(f"SAY {event['raw']}", flush=True)
-                printed.add(event["raw"])
-            if not hold_say:
+            claim.beat()
+            if says:
+                for event in says:
+                    print(f"SAY {event['raw']}", flush=True)
+                    printed.add(event["raw"])
+                if not hold_say:
+                    return 0
+                say_after = max(event["time"] for event in says)
+                if time.time() >= deadline:
+                    return 3
+            if done:
+                stamp = done[-1]["time"].strftime("%Y-%m-%d %H:%M:%S")
+                print(f"READY project={wait_for} at {stamp}", flush=True)
                 return 0
-            say_after = max(event["time"] for event in says)
-            skip_equal = False
             if time.time() >= deadline:
+                print(quiet, flush=True)
                 return 3
-        if done:
-            stamp = done[-1]["time"].strftime("%Y-%m-%d %H:%M:%S")
-            print(f"READY project={wait_for} at {stamp}", flush=True)
-            return 0
-        if time.time() >= deadline:
-            print(f"{quiet} listen still quiet", flush=True)
-            return 3
-        time.sleep(interval)
+            time.sleep(interval)
+    finally:
+        if own_claim:
+            claim.release()
 
 
 def cmd_listen(args):
-    timeout = args.timeout if args.timeout is not None else WAIT_MAX
-    return listen_until(args, timeout, quiet="TIMEOUT")
+    timeout = args.timeout if args.timeout is not None else QUIET_MAX
+    return listen_loop(args, timeout)
 
 
 def cmd_watch(args):
+    agent_id = resolve_id(args)
     cycle = args.timeout if args.timeout is not None else WAIT_MAX
     total = args.max if args.max is not None else WATCH_MAX
     if cycle <= 0 or total <= 0:
         print("NEED positive timeout and max")
         return 1
+    claim = AlarmClaim(agent_id)
+    if not claim.acquire():
+        print(f"ALREADY 门铃还在响（id={agent_id}），同时只挂一个。")
+        return 1
     end = time.time() + total
-    while True:
-        left = end - time.time()
-        if left <= 0:
-            print("TIMEOUT watch still quiet", flush=True)
-            return 3
-        code = listen_until(
-            args, max(1, int(min(cycle, left))), quiet="CHECK", hold_say=True
-        )
-        if code != 3:
-            return code
-        if time.time() >= end:
-            print("TIMEOUT watch still quiet", flush=True)
-            return 3
+    try:
+        while True:
+            left = end - time.time()
+            if left <= 0:
+                print("TIMEOUT watch still quiet", flush=True)
+                return 3
+            code = listen_loop(
+                args, max(1, int(min(cycle, left))), quiet="CHECK", hold_say=True, claim=claim
+            )
+            if code != 3:
+                return code
+            if time.time() >= end:
+                print("TIMEOUT watch still quiet", flush=True)
+                return 3
+    finally:
+        claim.release()
 
 
 #-------------#
@@ -506,7 +734,7 @@ def build_parser():
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     join = sub.add_parser("join")
-    join.add_argument("--id", required=True)
+    join.add_argument("--id", default=None)
     join.add_argument("--project", required=True)
     join.add_argument("--task", default="")
     join.add_argument("--status", choices=("working", "waiting"), default="working")
@@ -514,12 +742,16 @@ def build_parser():
     join.add_argument("--resources", default="")
     join.set_defaults(func=cmd_join)
 
+    who = sub.add_parser("whoami")
+    who.add_argument("--id", default=None)
+    who.set_defaults(func=cmd_whoami)
+
     beat = sub.add_parser("beat")
-    beat.add_argument("--id", required=True)
+    beat.add_argument("--id", default=None)
     beat.set_defaults(func=cmd_beat)
 
     say = sub.add_parser("say")
-    say.add_argument("--id", required=True)
+    say.add_argument("--id", default=None)
     say.add_argument("--text", required=True)
     say.add_argument("--to", default="")
     say.set_defaults(func=cmd_say)
@@ -529,26 +761,26 @@ def build_parser():
     read.set_defaults(func=cmd_read)
 
     done = sub.add_parser("done")
-    done.add_argument("--id", required=True)
+    done.add_argument("--id", default=None)
     done.add_argument("--project", required=True)
     done.set_defaults(func=cmd_done)
 
     wait = sub.add_parser("wait")
-    wait.add_argument("--id", required=True)
+    wait.add_argument("--id", default=None)
     wait.add_argument("--project", required=True)
     wait.add_argument("--timeout", type=int)
     wait.add_argument("--interval", type=int)
     wait.set_defaults(func=cmd_wait)
 
     listen = sub.add_parser("listen")
-    listen.add_argument("--id", required=True)
+    listen.add_argument("--id", default=None)
     listen.add_argument("--timeout", type=int)
     listen.add_argument("--interval", type=int)
     listen.add_argument("--beat", type=int)
     listen.set_defaults(func=cmd_listen)
 
     watch = sub.add_parser("watch")
-    watch.add_argument("--id", required=True)
+    watch.add_argument("--id", default=None)
     watch.add_argument("--timeout", type=int)
     watch.add_argument("--max", type=int)
     watch.add_argument("--interval", type=int)
@@ -556,7 +788,7 @@ def build_parser():
     watch.set_defaults(func=cmd_watch)
 
     leave = sub.add_parser("leave")
-    leave.add_argument("--id", required=True)
+    leave.add_argument("--id", default=None)
     leave.add_argument("--reason", default="")
     leave.set_defaults(func=cmd_leave)
     return parser
