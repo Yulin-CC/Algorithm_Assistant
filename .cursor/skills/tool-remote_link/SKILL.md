@@ -111,7 +111,7 @@ Get-CimInstance Win32_Process -Filter "Name='ssh.exe'" -ErrorAction SilentlyCont
 
 - 超时就是一次失败，按派工写的次数重试（通常 2–3 次），**不要**一直等下去，也不要改成只挂 `listen`。
 - 多行远端脚本先写本地文件、base64 传，别在 PowerShell 里堆 `\"`；脚本本身用 `set -u`，失败早退。
-- 本机 `sleep` / `AwaitShell` 空等超过 5 分钟，也会被当成没进展。两次探活之间用房间 `listen`，或用 `Start-Job` + `Wait-Job -Timeout` 分段等，每段之后必须回一次结果。
+- 本机 `sleep` / `AwaitShell` 空等超过 5 分钟，也会被当成没进展。两次探活之间用房间 `listen --timeout 7200`，或用 `Start-Job` + `Wait-Job -Timeout` 分段等，每段之后必须回一次结果。不写 `--timeout` 的门铃不会自己到点。
 
 `tmp/s6a-watch.ps1` 的 `ProbeSsh` 是这套写法的完整例子。要现成的用这个，已经带重试和清残留：
 

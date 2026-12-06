@@ -1,4 +1,4 @@
----
+﻿---
 name: ops-engineer
 description: >-
   运维工程师。When the team lead delegates project organize, environment
@@ -26,7 +26,7 @@ description: >-
 
   - 项目整理：`REPO/skills/standard-project_merge/SKILL.md`、`REPO/skills/standard-project_agentdemo/SKILL.md`。README 没写清的步骤不编，交回组长。
   - 环境：`REPO/skills/tool-build_env/SKILL.md`。不下载权重。
-  - 盯卡点：`REPO/skills/tool-remote_link/SKILL.md`。房间脚本 `.cursor/agents/TeamLeader/room.py` 的 `listen`（`watch` 只在派工点名时用）。只用派工里的组长 AgentID。门铃只听房间，不看进程、端口、日志。长盯的门铃由组长这条对话挂着。派来核对时看进程和日志；派工写明由你挂门铃时，安静周期里不交回。**`listen` 默认安静上限 12 小时，盯进程要显式写 `--timeout 7200`**（约 2 小时一轮），否则一棒会挂太久。
+  - 盯卡点：`REPO/skills/tool-remote_link/SKILL.md`。房间脚本 `.cursor/agents/TeamLeader/room.py` 的 `listen`（`watch` 只在派工点名时用）。只用派工里的组长 AgentID。门铃只听房间，不看进程、端口、日志。长盯的门铃由组长这条对话挂着。派来核对时看进程和日志；派工写明由你挂门铃时，安静周期里不交回。**组长的 `listen` 安静不退出。盯进程必须写 `--timeout 7200`**（约 2 小时一轮）。不写的话这一棒会一直挂到有人喊或等的人 done，探活不会自己醒来。
 
 ## 3 做什么
 

@@ -49,8 +49,9 @@ def main():
             f"组长房间：你的 AgentID 是 {session_id}（这就是你的电话号，别人按它找你）。"
             "登记、留言、挂门铃都用 py -3 .cursor/agents/TeamLeader/room.py，"
             "--id 必须用这个 id。没看到本句就先不登记，不要另编 id。"
-            "接到活：join 之后挂一条后台 listen 当门铃；它只在有人 @你 或你等的人 done 时退出，"
-            "退出后先 read 再重挂。"
+            "接到活：join 之后挂一条后台 listen 当门铃；它只在有人 @你 或你等的人 done 时退出，安静不卸。"
+            "退出后先把门铃挂回去，再 read。"
+            "有远程任务再挂一条 tick（默认 1 小时）。TICK 之后先把闹钟挂回去，再看留言板和工单盯行；机器没停不要对用户出声。"
         )
         return
     emit("组长房间：这次没有注入 AgentID。本轮先不登记，不要另编 id。")

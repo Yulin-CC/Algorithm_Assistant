@@ -1,9 +1,10 @@
 """
 # @Author: Yullin
 # @Date: 2026-11-17
-# @Description: 组长房间。按项目登记在岗、留言、标记干完；listen 是后台门铃，有人 @你 或等的人 done 就退出叫醒组长
+# @Description: 组长房间。按项目登记在岗、留言、标记干完。listen 是门铃，有人 @你 或等的人 done 才退出；tick 是闹钟，有远程任务才挂，到点退出
 # @Command: py -3 .cursor/agents/TeamLeader/room.py join --id <AgentID> --project <项目>
-# @Command: py -3 .cursor/agents/TeamLeader/room.py listen --id <AgentID>   （挂后台，不要在前台等）
+# @Command: py -3 .cursor/agents/TeamLeader/room.py listen --id <AgentID>   （门铃，后台，不要在前台等）
+# @Command: py -3 .cursor/agents/TeamLeader/room.py tick --id <AgentID>     （闹钟，后台，默认 1 小时）
 """
 
 import argparse
@@ -22,14 +23,16 @@ ROOT = os.environ.get("TEAM_ROOM_DIR") or os.path.dirname(os.path.abspath(__file
 ONLINE = os.path.join(ROOT, "online.json")
 ROOM = os.path.join(ROOT, "room.md")
 LOCK = os.path.join(ROOT, ".room.lock")
-STALE = timedelta(minutes=45)
+# 两口钟都停之后，再过这么久才从名单划掉。钟还在跳就不划。
+STALE = timedelta(hours=2)
 KEEP = 200
 WAIT_MAX = 2 * 60 * 60
-QUIET_MAX = 12 * 60 * 60
 WATCH_MAX = 12 * 60 * 60
 POLL = 5
 BEAT_EVERY = 20 * 60
 ALARM_TTL = 120
+CLAIM_FRESH = 180
+TICK_MAX = 60 * 60
 
 
 def now_text():
@@ -160,10 +163,27 @@ def parse_event(line):
     }
 
 
+def claim_alive(agent_id, kind):
+    path = claim_path(agent_id, kind)
+    try:
+        return os.path.isfile(path) and time.time() - os.path.getmtime(path) < CLAIM_FRESH
+    except OSError:
+        return False
+
+
+def clocks_alive(agent_id):
+    return claim_alive(agent_id, "listen") or claim_alive(agent_id, "tick")
+
+
 def sweep(leaders, lines):
+    """门铃或闹钟还在跳就留名。两口都停了，心跳再过 STALE 才划掉。"""
     kept = []
     limit = datetime.now() - STALE
     for item in leaders:
+        agent_id = item.get("id") or ""
+        if clocks_alive(agent_id):
+            kept.append(item)
+            continue
         try:
             beat = parse_time(item.get("heartbeat") or "")
         except ValueError:
@@ -171,7 +191,7 @@ def sweep(leaders, lines):
         if beat is not None and beat >= limit:
             kept.append(item)
             continue
-        append_event(lines, item.get("project"), item.get("id"), "stale", "超时退出")
+        append_event(lines, item.get("project"), item.get("id"), "stale", "两口钟都停了")
     return kept, lines
 
 
@@ -273,16 +293,18 @@ def later_events(lines, project, kind, after):
 #-------------#
 # 一人一闹钟
 #-------------#
-def claim_path(agent_id):
+def claim_path(agent_id, kind="listen"):
     safe = re.sub(r"[^0-9A-Za-z._-]", "_", agent_id or "unknown")
-    return os.path.join(ROOT, f".alarm-{safe}")
+    prefix = ".tick-" if kind == "tick" else ".alarm-"
+    return os.path.join(ROOT, f"{prefix}{safe}")
 
 
 class AlarmClaim:
-    """同一个 AgentID 同时只留一个门铃，免得两条都响把人叫两遍。"""
+    """同一口钟同时只留一个，免得两条都响把人叫两遍。门铃和闹钟各算一口。"""
 
-    def __init__(self, agent_id):
-        self.path = claim_path(agent_id)
+    def __init__(self, agent_id, kind="listen"):
+        self.kind = kind
+        self.path = claim_path(agent_id, kind)
         self.acquired = False
 
     def acquire(self):
@@ -315,10 +337,18 @@ class AlarmClaim:
 
 
 def clear_claim(agent_id):
-    try:
-        os.remove(claim_path(agent_id))
-    except OSError:
-        pass
+    for kind in ("listen", "tick"):
+        try:
+            os.remove(claim_path(agent_id, kind))
+        except OSError:
+            pass
+
+
+def check_beat(beat_every):
+    if beat_every <= 0 or beat_every >= int(STALE.total_seconds()):
+        print("NEED beat under roster grace")
+        return False
+    return True
 
 
 #-------------#
@@ -383,8 +413,10 @@ def cmd_join(args):
     if twins:
         print(f"WARN 项目名重复：{project} 还在 {' / '.join(twins)} 名下。")
         print("     按名字喊会失败，请改用 id 点名。")
-    print("TIP 挂门铃（后台）：py -3 .cursor/agents/TeamLeader/room.py listen --id " + agent_id)
-    print("    有 @你 的留言、或你等的人 done，它才退出；退出后先 read 再重挂。")
+    print("TIP 门铃（后台，安静不卸）：py -3 .cursor/agents/TeamLeader/room.py listen --id " + agent_id)
+    print("    有 @你 的留言、或你等的人 done，它才退出。退出后先把门铃挂回去，再 read。")
+    print("TIP 闹钟（有远程任务才挂）：py -3 .cursor/agents/TeamLeader/room.py tick --id " + agent_id)
+    print("    默认 1 小时打 TICK。先把闹钟挂回去，再看留言板和工单盯行。没停不要对用户出声。")
     if status == "waiting" and wait_for_raw != wait_for:
         suffix = f" (id={wait_for_id})" if wait_for_id else ""
         print(f"WAIT-FOR {wait_for_raw} -> {wait_for}{suffix}")
@@ -602,13 +634,13 @@ def cmd_wait(args):
 
 
 def listen_loop(args, timeout, quiet="TIMEOUT listen still quiet", hold_say=False, claim=None):
+    """timeout 为 None 时安静不退出（组长门铃）。运维盯进程要自己传入秒数。"""
     agent_id = resolve_id(args)
     interval = args.interval if args.interval is not None else POLL
     beat_every = args.beat if args.beat is not None else BEAT_EVERY
-    if beat_every <= 0 or beat_every >= int(STALE.total_seconds()):
-        print("NEED beat under 45 minutes")
+    if not check_beat(beat_every):
         return 1
-    deadline = time.time() + timeout
+    deadline = None if timeout is None else time.time() + timeout
     next_beat = time.time()
     say_after = None
     printed = set()
@@ -676,13 +708,13 @@ def listen_loop(args, timeout, quiet="TIMEOUT listen still quiet", hold_say=Fals
                 if not hold_say:
                     return 0
                 say_after = max(event["time"] for event in says)
-                if time.time() >= deadline:
+                if deadline is not None and time.time() >= deadline:
                     return 3
             if done:
                 stamp = done[-1]["time"].strftime("%Y-%m-%d %H:%M:%S")
                 print(f"READY project={wait_for} at {stamp}", flush=True)
                 return 0
-            if time.time() >= deadline:
+            if deadline is not None and time.time() >= deadline:
                 print(quiet, flush=True)
                 return 3
             time.sleep(interval)
@@ -692,8 +724,50 @@ def listen_loop(args, timeout, quiet="TIMEOUT listen still quiet", hold_say=Fals
 
 
 def cmd_listen(args):
-    timeout = args.timeout if args.timeout is not None else QUIET_MAX
-    return listen_loop(args, timeout)
+    return listen_loop(args, args.timeout)
+
+
+def cmd_tick(args):
+    """有远程任务才挂。到点打 TICK 就退出，不因留言退出。"""
+    agent_id = resolve_id(args)
+    interval = args.interval if args.interval is not None else POLL
+    beat_every = args.beat if args.beat is not None else BEAT_EVERY
+    timeout = args.timeout if args.timeout is not None else TICK_MAX
+    if timeout <= 0:
+        print("NEED positive timeout")
+        return 1
+    if not check_beat(beat_every):
+        return 1
+    claim = AlarmClaim(agent_id, "tick")
+    if not claim.acquire():
+        print(f"ALREADY 闹钟还在走（id={agent_id}），同时只挂一个。")
+        return 1
+    deadline = time.time() + timeout
+    next_beat = time.time()
+    try:
+        while True:
+            with RoomLock():
+                leaders = load_leaders()
+                lines = load_lines()
+                leaders, lines = sweep(leaders, lines)
+                current = find_leader(leaders, agent_id)
+                if not current:
+                    save_leaders(leaders)
+                    save_lines(lines)
+                    print("ABSENT", flush=True)
+                    return 1
+                if time.time() >= next_beat:
+                    touch(current)
+                    next_beat = time.time() + beat_every
+                save_leaders(leaders)
+                save_lines(lines)
+            claim.beat()
+            if time.time() >= deadline:
+                print("TICK", flush=True)
+                return 0
+            time.sleep(min(interval, max(0.2, deadline - time.time())))
+    finally:
+        claim.release()
 
 
 def cmd_watch(args):
@@ -778,6 +852,13 @@ def build_parser():
     listen.add_argument("--interval", type=int)
     listen.add_argument("--beat", type=int)
     listen.set_defaults(func=cmd_listen)
+
+    tick = sub.add_parser("tick")
+    tick.add_argument("--id", default=None)
+    tick.add_argument("--timeout", type=int)
+    tick.add_argument("--interval", type=int)
+    tick.add_argument("--beat", type=int)
+    tick.set_defaults(func=cmd_tick)
 
     watch = sub.add_parser("watch")
     watch.add_argument("--id", default=None)

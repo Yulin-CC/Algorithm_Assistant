@@ -3,4 +3,5 @@ online.json.tmp
 room.md
 .room.lock
 .alarm-*
+.tick-*
 __pycache__/
