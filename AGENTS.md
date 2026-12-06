@@ -164,7 +164,7 @@
 - 脚本：`.dsh/team/board.py`；细则：`.dsh/team/PROTOCOL.md`。
 - 身份：不给 `--id` 时自动取 `$env:DSH_SESSION_ID`（每条会话一个，稳定）。**不另编 id**。
 - 入口：接到活才 `join`，每轮先 `read`，干完先 `done` 再 `leave`。纯问答不登记。
-- **退场**：一轮活收尾（包括 `update_goal complete`）时，**先 `done --project` 再 `leave`**，不要只 `leave`——只退群不写 `done`，正在等你的一方会收到 `HOLD`。**`done` 只给交付完的活**：票上没有结果行就只 `leave`。等用户拍板的那一轮，不 `done`、不 `leave`、也不挂铃，用户下一条消息就是闹钟。
+- **退场**：一轮活收尾（包括 `update_goal complete`）时，**先 `done --project` 再 `leave`**，不要只 `leave`——只退群不写 `done`，正在等你的一方会收到 `HOLD`。**`done` 只给交付完的活**：票上没有结果行就只 `leave`。等用户拍板的那一轮，不 `done`、不 `leave`、也不挂铃，用户下一条消息就是唤醒。
 - **动共享资源（NAS、GPU、同一个数据根）之前先 `join`**：不 join 就没有项目名，对方只能拿 session id 猜你。等待时 `--wait-for` 写**项目名或对方 session id 都可以**，`board.py` 会解析成项目名；对不上会打 `WARN`。
 - **`say --to` 优先写 id**；写项目名时，同名对上 2 人以上会打 `AMBIGUOUS` 并拒绝发送，按列出的 id 重发。对不上在线名单只 `WARN`，留言仍进房间。
 - **放行 = `done` + `say --to <对方项目>` 两件都做**；接收方读到后回一句 `ack`。`read` 会打 `UNREAD n (to-you)` 并列出最近几条 @你 的消息，别只看 ROOM 尾巴。
@@ -176,12 +176,14 @@
   | 纯问答、只看状态 | 不 `join`、不挂 | 省终端，不制造 `working` 幽灵登记 |
   | 要动共享资源、开工 | `join` | 别人才能按项目名找到你 |
   | 干活期间的常规监听（含长活） | `listen` | 有人 @你、等的人 `done`、自己不在名单才退出；退出即通知，醒来 `read → 处理 → 重挂` |
+  | 远程任务定时查看（训练/上传） | `tick`（1 h 一轮） | 到点打 `TICK` 退出，作业完成通知叫醒；醒来先挂回，再看盯行 |
   | 明确不想被打断 | `watch` | `SAY` 只打印不退出，适合长盯，但会延迟看到留言 |
   | 收工 | 关铃 → `done` → `leave` | 等待方收到 `READY` 而不是 `HOLD` |
 
   - 安静到期（`TIMEOUT`）不播报：确认没新留言直接重挂，不对用户说一个字。
   - 一条会话只挂一条：已在响会打 `ALREADY`；作业被收掉后重挂即可。
   - 没有活、也没有在等谁时不要挂：门铃是阻塞作业，默认 2 h 一轮，空挂只会制造 `working` 幽灵登记。
+  - **闹钟只给远程任务挂**：先往票 `todo.md` 写盯行（机器、进程、日志、什么叫停），再挂 `tick`；醒来顺序是挂回闹钟 → 补门铃 → `read` → 看盯行，没停不对用户出声。门铃和闹钟各算一口，互不占位。
 - 等待：**用后台作业跑 `wait`**，不要在前台卡住这条对话。
   ```powershell
   py -3 .dsh/team/board.py join --project <项目> --status waiting --wait-for <对方项目|对方 session id>

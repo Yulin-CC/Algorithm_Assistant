@@ -1,9 +1,10 @@
 """
 # @Author: Yullin
 # @Date: 2026-11-17
-# @Description: 组长房间（DSH 版）。按项目登记在岗、留言、标记干完，并边续心跳边听写给自己的留言。watch 遇到留言只打印，不退出
+# @Description: 组长房间（DSH 版）。按项目登记在岗、留言、标记干完；listen 是门铃（有人 @你 或等的人 done 才退出），tick 是闹钟（有远程任务才挂，到点打 TICK 退出）
 # @Command: py -3 .dsh/team/board.py read
-# @Command: py -3 .dsh/team/board.py watch   （建议用 DSH 后台作业跑）
+# @Command: py -3 .dsh/team/board.py listen   （门铃，后台作业）
+# @Command: py -3 .dsh/team/board.py tick     （闹钟，后台作业，默认 1 小时）
 """
 
 import argparse
@@ -32,6 +33,9 @@ POLL = 5
 BEAT_EVERY = 20 * 60
 # 一条会话同时只挂一条门铃；pid 活着就算还在响
 BELL = os.path.join(ROOT, ".room.bell.json")
+# 闹钟：有远程任务才挂，到点打 TICK 退出；默认 1 小时
+TICK_EVERY = 60 * 60
+TICK_POLL = 30
 
 
 def resolve_id(args):
@@ -237,23 +241,29 @@ def _bell_write(data):
     os.replace(tmp, BELL)
 
 
-def bell_acquire(agent_id):
-    """抢本会话的门铃位。进程还活着才算占用；死了就接管。"""
+def _claim_key(agent_id, kind="bell"):
+    return agent_id if kind == "bell" else f"{agent_id}#{kind}"
+
+
+def bell_acquire(agent_id, kind="bell"):
+    """抢本会话的一口钟（门铃 / 闹钟各一口）。进程还活着才算占用；死了就接管。"""
+    key = _claim_key(agent_id, kind)
     with RoomLock():
         data = _bell_read()
-        item = data.get(agent_id) or {}
+        item = data.get(key) or {}
         if item and item.get("pid") != os.getpid() and pid_alive(item.get("pid")):
             return False
-        data[agent_id] = {"pid": os.getpid()}
+        data[key] = {"pid": os.getpid()}
         _bell_write(data)
     return True
 
 
-def bell_release(agent_id):
+def bell_release(agent_id, kind="bell"):
+    key = _claim_key(agent_id, kind)
     with RoomLock():
         data = _bell_read()
-        if (data.get(agent_id) or {}).get("pid") == os.getpid():
-            data.pop(agent_id, None)
+        if (data.get(key) or {}).get("pid") == os.getpid():
+            data.pop(key, None)
             _bell_write(data)
 
 
@@ -324,6 +334,7 @@ def cmd_join(args):
         save_lines(lines)
     print(f"JOINED {project} {status}")
     print("TIP 挂监听：py -3 .dsh/team/board.py listen   （后台作业；收到 @你 的 say 或对方 done 就退出并通知你）")
+    print("    有远程任务再挂闹钟：py -3 .dsh/team/board.py tick   （默认 1 小时打 TICK；工单先写盯行）")
     if status == "waiting" and wait_for_raw != wait_for:
         suffix = f" (id={wait_for_id})" if wait_for_id else ""
         print(f"WAIT-FOR {wait_for_raw} -> {wait_for}{suffix}")
@@ -682,6 +693,49 @@ def cmd_listen(args):
         bell_release(me)
 
 
+def cmd_tick(args):
+    """闹钟：有远程任务才挂。到点打 TICK 退出，用作业完成通知把人叫醒。"""
+    timeout = args.timeout if args.timeout is not None else TICK_EVERY
+    interval = args.interval if args.interval is not None else TICK_POLL
+    beat_every = args.beat if args.beat is not None else BEAT_EVERY
+    if timeout <= 0 or interval <= 0:
+        print("NEED positive timeout and interval")
+        return 1
+    if beat_every <= 0 or beat_every >= int(STALE.total_seconds()):
+        print("NEED beat under 45 minutes")
+        return 1
+    me = resolve_id(args)
+    if not bell_acquire(me, "tick"):
+        print(f"ALREADY 闹钟还在走（id={me}），同时只挂一条。")
+        return 1
+    try:
+        deadline = time.time() + timeout
+        next_beat = time.time()
+        while True:
+            with RoomLock():
+                leaders = load_leaders()
+                lines = load_lines()
+                leaders, lines = sweep(leaders, lines)
+                current = find_leader(leaders, me)
+                if not current:
+                    save_leaders(leaders)
+                    save_lines(lines)
+                    print("ABSENT", flush=True)
+                    return 1
+                if time.time() >= next_beat:
+                    touch(current)
+                    next_beat = time.time() + beat_every
+                save_leaders(leaders)
+                save_lines(lines)
+            left = deadline - time.time()
+            if left <= 0:
+                print(f"TICK {int(timeout)}s 到点", flush=True)
+                return 0
+            time.sleep(min(interval, max(1, left)))
+    finally:
+        bell_release(me, "tick")
+
+
 def cmd_watch(args):
     cycle = args.timeout if args.timeout is not None else WAIT_MAX
     total = args.max if args.max is not None else WATCH_MAX
@@ -762,6 +816,13 @@ def build_parser():
     listen.add_argument("--interval", type=int)
     listen.add_argument("--beat", type=int)
     listen.set_defaults(func=cmd_listen)
+
+    tick = sub.add_parser("tick")
+    tick.add_argument("--id", default=None)
+    tick.add_argument("--timeout", type=int)
+    tick.add_argument("--interval", type=int)
+    tick.add_argument("--beat", type=int)
+    tick.set_defaults(func=cmd_tick)
 
     watch = sub.add_parser("watch")
     watch.add_argument("--id", default=None)
