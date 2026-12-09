@@ -15,7 +15,7 @@ import sys
 _PKG_ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 if _PKG_ROOT not in sys.path:
     sys.path.insert(0, _PKG_ROOT)
-_REPO = os.path.normpath(os.path.join(_PKG_ROOT, "..", "..", ".."))
+_REPO = os.path.normpath(os.path.join(_PKG_ROOT, "..", "..", "..", ".."))
 _SERVER_UTIL = os.path.join(_REPO, "server", "util")
 if _SERVER_UTIL not in sys.path:
     sys.path.insert(0, _SERVER_UTIL)

@@ -17,7 +17,7 @@ import cv2
 import numpy as np
 
 _PKG_ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
-_REPO = os.path.normpath(os.path.join(_PKG_ROOT, "..", "..", ".."))
+_REPO = os.path.normpath(os.path.join(_PKG_ROOT, "..", "..", "..", ".."))
 _MODEL_UTIL = os.path.join(_REPO, "server", "util")
 if _MODEL_UTIL not in sys.path:
     sys.path.insert(0, _MODEL_UTIL)
@@ -34,6 +34,7 @@ from opt_fill import (
     load_sam3,
     load_shapes,
     make_gpi,
+    make_wevisone,
     write_mask_png,
 )
 from overlay import (
@@ -254,6 +255,8 @@ def run_adjust(dataset_root, shape, locate="gpi", refine="sam", weights="", base
     gpi, gpi_name, predictor, sam = None, "", None, None
     if needs_model and locate == "gpi":
         gpi, gpi_name = make_gpi(base_url, model, timeout)
+    if needs_model and locate == "wevisone":
+        gpi, gpi_name = make_wevisone(base_url, model, timeout)
     if needs_model and locate == "sam3":
         predictor, _weights = load_sam3(weights, device)
     if needs_model and refine == "sam":
@@ -549,7 +552,7 @@ def parse_args():
     p.add_argument("--refine", choices=REFINE_CHOICES, default="sam")
     p.add_argument("--weights", default="", help="SAM3 权重。空则用 tools/1-DataEngine/_weights/sam3.pt")
     p.add_argument("--device", default="0")
-    p.add_argument("--base_url", default="", help="GroundingPI 地址。空则读 vllm_server.json")
+    p.add_argument("--base_url", default="", help="定位服务地址。gpi 读 GroundingPI；wevisone 读 WeVisOne-VL")
     p.add_argument("--model", default="")
     p.add_argument("--timeout", type=int, default=600)
     p.add_argument("--limit", type=int, default=None)

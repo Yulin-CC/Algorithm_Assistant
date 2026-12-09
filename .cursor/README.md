@@ -40,7 +40,7 @@
 - 数据根目录必须用户给，禁止猜盘。
 - 预标 / 分类只写 `draft/`、`jsons-det-pre` 等；正式 `jsons/` / `labels/` 要用户另开 **整理** 或合并。
 - 有客户票时进度只写该票 `todo.md`，不要在数据集 `draft/todo-*.md` 再写一份。
-- 未经同意不要动 `/path/to/PATH`。
+- 未经同意不要动 `Y:\算法样本库\`。
 
 ---
 
@@ -89,11 +89,11 @@
 | `util/run.py` | 在允许路径内跑 `.py` / `.sh`，超时并截断输出 |
 | `util/paths.py` | **路径白名单**（不是容器沙箱） |
 
-默认允许根：家目录、临时目录、已存在的 `/path/to/data` `/path/to/home/1-project` `/path/to/docs` `/path/to/home` `/path/to/home` `/tmp`。再加 `LOCALMACHINE_ROOTS`。
+默认允许根：家目录、临时目录、已存在的 `D:/0-data` `D:/1-project` `D:/4-docs` `/home/yulin` `/home/ubuntu` `/tmp`。再加 `LOCALMACHINE_ROOTS`。
 
 ```bash
 python tools/0-General/1-LocalMachine/util/system.py gpu
-python tools/0-General/1-LocalMachine/util/files.py ls "/path/to/data"
+python tools/0-General/1-LocalMachine/util/files.py ls "D:/0-data"
 ```
 
 ---
@@ -130,10 +130,11 @@ Qwen 视觉二/多分类。不写正式 `labels/`。
 | 后端 | 怎么出框 | 适用 |
 | --- | --- | --- |
 | `groundingpi` | vLLM GroundingPI 给框；分割再交 Triton SAM | 预标默认。旧说法「Qwen 检测 / 分割」走这里 |
+| `wevisone` | vLLM WeVisOne-VL 给框；分割同样交 Triton SAM | 用户点名。OCR / 点 / 指代在 `0-SmartImage/wevisone` |
 | `yolo26` | 本地 YOLO26 权重 | 闭集、已有权重。用户点名才走 |
 | `sam3` | 本地 `sam3.pt` + 文本提示 | 开放词汇概念。用户点名才走 |
 
-旧的 `2-Image-DetSeg/qwen` 叶已删除。检测/分割只剩这三个；门控、识图、误检过滤由 `agent-smart_image` 的 `label_grade.py` 承担。
+旧的 `2-Image-DetSeg/qwen` 叶已删除。门控、识图、误检过滤由 `agent-smart_image` 的 `label_grade.py` 承担。
 
 ### 4.4 Grounding 数据集引擎（未接线）
 
@@ -208,7 +209,7 @@ customer/<票>/
 | AgentScope Runtime Sandbox | 代码 / 浏览器 / 文件系统隔离；Docker 或阿里云 AgentRun | https://runtime.agentscope.io/zh/sandbox/sandbox_service.html |
 | AIO Sandbox（All-In-One） | 代码解释器 + 无头浏览器；REST / MCP；云上对应阿里云函数计算 | https://github.com/agent-infra/sandbox |
 
-**状态：未接入。** 本机改 `/path/to/data` 的产线继续只用白名单。
+**状态：未接入。** 本机改 `D:\0-data` 的产线继续只用白名单。
 
 ---
 

@@ -3,6 +3,7 @@
 # @Date: 2026-11-11
 # @Description: 读漏检裁图。先由调用方确认落掩膜还是落框。掩膜用 Triton SAM 多边形。框默认定位后再取掩膜的水平最小外接矩形。不改原标注。
 # @Command: python util/opt_fill.py --dataset /path --shape mask --locate gpi --refine sam
+# @Command: python util/opt_fill.py --dataset /path --shape mask --locate wevisone --refine sam
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ import cv2
 import numpy as np
 
 _PKG_ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
-_REPO = os.path.normpath(os.path.join(_PKG_ROOT, "..", "..", ".."))
+_REPO = os.path.normpath(os.path.join(_PKG_ROOT, "..", "..", "..", ".."))
 _MODEL_UTIL = os.path.join(_REPO, "server", "util")
 _GPI_UTIL = os.path.join(_REPO, "tools", "1-DataEngine", "2-Image-DetSeg", "groundingpi", "util")
 _SAM3_UTIL = os.path.join(_REPO, "tools", "1-DataEngine", "2-Image-DetSeg", "sam3", "util")
@@ -29,7 +30,7 @@ from overlay import cd_layout, qa_jsons_dir, resolve_jsons_dir, shape_xyxy
 
 FILL_SLUG = "fill"
 MISS_SLUG = "miss"
-LOCATE_CHOICES = ("gpi", "sam3", "off")
+LOCATE_CHOICES = ("gpi", "wevisone", "sam3", "off")
 REFINE_CHOICES = ("sam", "off")
 SHAPE_CHOICES = ("mask", "box")
 SAM3_CONF = 0.45
@@ -119,6 +120,36 @@ def make_gpi(base_url, model, timeout):
 
     client, name = _make_gpi(base_url, model, timeout, False)
     return client, name
+
+
+def make_wevisone(base_url="", model="", timeout=600):
+    from wevisone_vl_client import WeVisOneVLClient
+
+    client = WeVisOneVLClient(base_url=base_url, model=model, timeout=timeout)
+    if not client.health_check():
+        raise RuntimeError(f"WeVisOne-VL 不可用: {client.base_url} model={client.model}")
+    return client, client.model
+
+
+def locate_wevisone(client, crop_path: str, label: str) -> list:
+    from wevisone_vl_client import parse_grounding
+
+    data = np.fromfile(crop_path, dtype=np.uint8)
+    bgr = cv2.imdecode(data, cv2.IMREAD_COLOR)
+    if bgr is None:
+        raise RuntimeError(f"读裁图失败: {crop_path}")
+    h, w = int(bgr.shape[0]), int(bgr.shape[1])
+    raw = client.locate(crop_path, "detection", label, max_tokens=2048)
+    boxes = []
+    for rec in parse_grounding(raw, w, h).get("boxes") or []:
+        box = rec.get("box") or []
+        if len(box) < 4:
+            continue
+        boxes.append({
+            "label": str(rec.get("label") or label),
+            "xyxy": norm_xyxy(box),
+        })
+    return boxes
 
 
 def locate_gpi(client, crop_path: str, label: str) -> list:
@@ -257,6 +288,8 @@ def fill_one(item, existing, locate, refine, shape_mode, gpi, predictor, sam) ->
     try:
         if locate == "gpi":
             boxes = locate_gpi(gpi, crop_path, label)
+        elif locate == "wevisone":
+            boxes = locate_wevisone(gpi, crop_path, label)
         elif locate == "sam3":
             boxes = locate_sam3(predictor, crop_path, label)
         else:
@@ -407,6 +440,8 @@ def run_fill(dataset_root, shape, locate="gpi", refine="sam", weights="", base_u
     gpi, gpi_name, predictor, sam = None, "", None, None
     if has_crop and locate == "gpi":
         gpi, gpi_name = make_gpi(base_url, model, timeout)
+    if has_crop and locate == "wevisone":
+        gpi, gpi_name = make_wevisone(base_url, model, timeout)
     if has_crop and locate == "sam3":
         predictor, _weights = load_sam3(weights, device)
     if has_crop and refine == "sam":
@@ -494,7 +529,7 @@ def parse_args():
     p.add_argument("--refine", choices=REFINE_CHOICES, default="sam")
     p.add_argument("--weights", default="", help="SAM3 权重。空则用 tools/1-DataEngine/_weights/sam3.pt")
     p.add_argument("--device", default="0")
-    p.add_argument("--base_url", default="", help="GroundingPI 地址。空则读 vllm_server.json")
+    p.add_argument("--base_url", default="", help="定位服务地址。gpi 读 GroundingPI；wevisone 读 WeVisOne-VL")
     p.add_argument("--model", default="")
     p.add_argument("--timeout", type=int, default=600)
     p.add_argument("--limit", type=int, default=None)

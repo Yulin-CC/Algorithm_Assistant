@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 _PKG_ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
-_REPO = os.path.normpath(os.path.join(_PKG_ROOT, "..", "..", ".."))
+_REPO = os.path.normpath(os.path.join(_PKG_ROOT, "..", "..", "..", ".."))
 _MODEL_UTIL = os.path.join(_REPO, "server", "util")
 if _MODEL_UTIL not in sys.path:
     sys.path.insert(0, _MODEL_UTIL)
@@ -977,8 +977,8 @@ def run_change(dataset_root, masks="label", limit=None, force=False, workers=2,
     """两期 A/B 上核对 png 变化掩膜。不改原图和掩膜。
 
     小于 min_area 的碎斑不送模型，也不写入档位，不参与整对去留。
-    `--masks` 落在 `repro/<版本>/bcd_map` 时：窗以 `crop/vismask_crop/` 为准，
-    Qwen 看同名 `crop/analysis_crop/`（不叠 GT）；缺 analysis 跳过、不补写。
+    `--masks` 落在 `repro/<版本>/bcd_map/samcd_bcd` 或 `edgeopt_bcd` 时：窗以 `crop/0-samcd_crop/` 为准，
+    Qwen 看同名 `crop/1-edgeopt_crop/`（不叠 GT）；缺 analysis 跳过、不补写。
     判定写 `analysis/jsons/`，不再写 draft/model、vis、summary.json。
     """
     from cd_pair import (

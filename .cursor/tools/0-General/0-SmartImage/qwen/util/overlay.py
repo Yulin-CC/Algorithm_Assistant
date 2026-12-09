@@ -12,7 +12,7 @@ import tempfile
 from pathlib import Path
 
 _PKG_ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
-_REPO = os.path.normpath(os.path.join(_PKG_ROOT, "..", "..", ".."))
+_REPO = os.path.normpath(os.path.join(_PKG_ROOT, "..", "..", "..", ".."))
 _MODEL_UTIL = os.path.join(_REPO, "server", "util")
 if _MODEL_UTIL not in sys.path:
     sys.path.insert(0, _MODEL_UTIL)
@@ -98,26 +98,45 @@ def repro_version_dir(masks: str, dataset_root: str = "") -> str:
     if p and p.is_file():
         p = p.parent
     if p:
-        if p.name in {"bcd_map", "bcd_map_cd"}:
+        if p.name in {"samcd_bcd", "edgeopt_bcd"}:
+            parent = p.parent
+            if parent.name == "bcd_map":
+                return str(parent.parent)
+            return str(parent)
+        if p.name in {"bcd_map", "bcd_map_cd", "bcd_map_sam"}:
             return str(p.parent)
-        if (p / "bcd_map").is_dir():
+        if (p / "bcd_map").is_dir() or (p / "crop").is_dir():
             return str(p)
     root = os.path.abspath(str(dataset_root or "").strip())
     return root
 
 
+def _pick_crop_dir(crop_root: str, *names: str) -> str:
+    for n in names:
+        p = os.path.join(crop_root, n)
+        if os.path.isdir(p):
+            return p
+    return os.path.join(crop_root, names[0])
+
+
 def cd_layout(masks: str, dataset_root: str = ""):
-    """变化检测：窗以 crop/vismask_crop 为准；Qwen 看同名 crop/analysis_crop。漏检补标调整在版本下 draft/。"""
+    """变化检测：窗以 crop/0-samcd_crop 为准；Qwen 看同名 crop/1-edgeopt_crop。"""
     ver = repro_version_dir(masks, dataset_root)
     if not ver:
         return None
     analysis = os.path.join(ver, "analysis")
     crop_root = os.path.join(ver, "crop")
+    analysis_crop = _pick_crop_dir(
+        crop_root, "1-edgeopt_crop", "1-analysis_crop", "analysis_crop",
+    )
+    vismask_crop = _pick_crop_dir(
+        crop_root, "0-samcd_crop", "0-vismask_crop", "vismask_crop",
+    )
     return {
         "version": ver,
-        "crop": os.path.join(crop_root, "analysis_crop"),
-        "analysis_crop": os.path.join(crop_root, "analysis_crop"),
-        "vismask_crop": os.path.join(crop_root, "vismask_crop"),
+        "crop": analysis_crop,
+        "analysis_crop": analysis_crop,
+        "vismask_crop": vismask_crop,
         "analysis": analysis,
         "jsons": os.path.join(analysis, "jsons"),
         "analysis_json": os.path.join(analysis, "analysis.json"),
