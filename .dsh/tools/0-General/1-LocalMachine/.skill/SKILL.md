@@ -25,7 +25,7 @@ disable-model-invocation: true
   - **环境**：无第三方依赖，系统 Python 即可。不强制 uv。
   - **不做**：
     - 图像理解 / 误检过滤 → `0-SmartImage`（调度 `agent-smart-image`）
-    - 建 venv / 装包 → `skills/tool-build_env`
+    - 建 venv / 装包 → `skills/tool-build-env`
     - 未经用户同意，移动/删除/改写 `<DATASET_ROOT>\算法样本库\`
 
 ---
@@ -57,5 +57,5 @@ disable-model-invocation: true
   | --- | --- |
   | `image_viewer.py` | 识图归 `0-SmartImage`，且写死了旧 vLLM |
   | `tool_registry.py` | 写 Open-WebUI sqlite，不是本机能力 |
-  | `env_manager.py` | 绑死远端 conda；环境归 `tool-build_env` |
+  | `env_manager.py` | 绑死远端 conda；环境归 `tool-build-env` |
   | `_sandbox.py` | 已并入 `paths.py` |

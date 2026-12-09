@@ -35,14 +35,14 @@ disable-model-invocation: true
     不写正式 `jsons/`、`labels/`。sample 不写全量目录。`imagePath` 由脚本按 json 位置相对到原图。
   - **权重目录 `WEIGHTS_DIR`**：`tools/1-DataEngine/_weights/`。先问用户有无指定模型，**无指定**再按 [§0.2] 搜本机 / 下官方。
   - **任务**：`detect`（矩形）或 `segment`（多边形，权重须为 `*-seg.pt`）。
-  - **环境**：Read `skills/tool-build_env/SKILL.md`。本叶：`NEED_TORCH=yes`，`PKGS=ultralytics`，临时 venv slug=`yolo26`。有卡先 GPU torch 再装 ultralytics。Windows 控制台 `PYTHONUTF8=1`。
+  - **环境**：Read `skills/tool-build-env/SKILL.md`。本叶：`NEED_TORCH=yes`，`PKGS=ultralytics`，临时 venv slug=`yolo26`。有卡先 GPU torch 再装 ultralytics。Windows 控制台 `PYTHONUTF8=1`。
   - **不做**：不训练、不导出、不跑金字塔/基类互补、不在本叶调 VLM 滤框（要滤框用 `1-Image-Classify` 另开 Customer 任务）。不执行 `uv cache clean` / `pip uninstall`。
 
 ---
 
 ### 0.1 环境初始化（未通过不得跑）
 
-  按 `skills/tool-build_env/SKILL.md`：先看卡，uv 建 `$YoloVenv`，有卡先装 GPU torch，再：
+  按 `skills/tool-build-env/SKILL.md`：先看卡，uv 建 `$YoloVenv`，有卡先装 GPU torch，再：
 
     ```bash
     uv pip install --python "$PY" ultralytics

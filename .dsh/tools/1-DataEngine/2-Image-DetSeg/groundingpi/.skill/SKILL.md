@@ -36,14 +36,14 @@ disable-model-invocation: true
   - **服务**：GroundingPI 在 `server/config/vllm_server.json`（name=`GroundingPI`，**不是** default Qwen）。SAM `server/config/sam.json`（仅 segment）。联通检查由 **总调度** 先做。本叶不再探测、**不下任何权重**。请求必须 `skip_special_tokens=false`。
   - **共享客户端**：`REPO/server/util/groundingpi_client.py`（及 segment 时 `sam_client.py`）。
   - **任务**：`detect`（矩形，不调 SAM）或 `segment`（多边形）。门控仅 segment 且非 detect，且只给旧流程。图像理解与误检过滤走 `0-General/0-SmartImage`（`agent-smart-image`），不在本叶改框。
-    - **环境**：Read `skills/tool-build_env/SKILL.md`。本叶：`NEED_TORCH=no`，临时 venv slug=`detseg-groundingpi`，`PKGS=tqdm opencv-python shapely numpy pillow "tritonclient[grpc]"`。Windows 控制台 `PYTHONUTF8=1`。
+    - **环境**：Read `skills/tool-build-env/SKILL.md`。本叶：`NEED_TORCH=no`，临时 venv slug=`detseg-groundingpi`，`PKGS=tqdm opencv-python shapely numpy pillow "tritonclient[grpc]"`。Windows 控制台 `PYTHONUTF8=1`。
   - **不做**：不用 HQ-SAM、不训练、不跑金字塔/基类互补、不下载权重。不执行 `uv cache clean` / `pip uninstall`。不要把本叶拷进客户票。
 
 ---
 
 ### 0.1 环境初始化（未通过不得跑）
 
-  按 `skills/tool-build_env/SKILL.md`：uv 建 `$GpiDetVenv`（**不装 torch**），再：
+  按 `skills/tool-build-env/SKILL.md`：uv 建 `$GpiDetVenv`（**不装 torch**），再：
 
     ```bash
     uv pip install --python "$PY" tqdm opencv-python shapely numpy pillow "tritonclient[grpc]"

@@ -15,12 +15,14 @@
 
 | 服务 | 端口 | 对外模型名 | 客户端配置 | 影响哪一块 |
 | --- | --- | --- | --- | --- |
-| [Qwen VLM](services/qwen.md) | 8081 | `qwen3.8-27b`（默认）、`qwen3.6-35b-a3b` | `config/vllm_server.json` | 识图、分类、定档后的描述 |
+| [Qwen VLM](services/qwen.md) | 8081 | `qwen3.8-27b`（默认）、`qwen3.6-35b-a3b`、`qwen4-35b-a3b` | `config/vllm_server.json` | 识图、分类、定档后的描述 |
 | [GroundingPI](services/groundingpi.md) | 8082 | `groundingpi` | `config/vllm_server.json` | 预标默认后端、补标定位 |
+| [WeVisOne-VL](services/wevisone-vl.md) | 8083 | `wevisone-vl-4b` | `config/vllm_server.json` | 检测/分割可选后端、OCR/点/指代；**不是 default**；请求须 `skip_special_tokens=false` |
 | [Ultralytics VLM](services/ultralytics-vlm.md) | HTTPS | `vlm-4b` / `vlm-2b` | `config/ultralytics_platform.json` | 云端托管出框（类 GroundingPI，要 API key） |
 | [Triton SAM](services/triton-sam.md) | 6621 (gRPC) | `sam_vit_h_encoder` / `sam_vit_h_decoder` | `config/sam.json` | 分割补边、变化检测报点加 SAM |
+| [视觉多模态推理](services/review-platform.md) | 8088 | 页标题「视觉多模态推理」 | review `config/config.json`（不进本目录 json） | 上传图 + 文本出框；后端 YOLOE 本地 / Ultralytics / GroundingPI |
 
-默认识图模型是 Qwen3.8-27B，即 `vllm_server.json` 里 `default: true` 那条。GroundingPI 不是默认。
+默认识图模型是 Qwen3.8-27B，即 `vllm_server.json` 里 `default: true` 那条。GroundingPI 与 WeVisOne-VL 都不是默认。
 
 GroundingPI 有两个入口：`GroundingPI`（`<HOST>:8082`，优先）和 `GroundingPI-106`（`<HOST>:8082`，备用）。同名服务不同主机，详见 [services/groundingpi.md](services/groundingpi.md) §0。
 
@@ -63,6 +65,7 @@ server/
 │   ├── servers_io.py
 │   ├── vllm_client.py
 │   ├── groundingpi_client.py
+│   ├── wevisone_vl_client.py
 │   ├── ultralytics_vlm_client.py
 │   ├── local_env.py
 │   ├── platform_io.py
@@ -72,7 +75,7 @@ server/
     └── runs.md        # 起停台账
 ```
 
-装法不在本目录，在仓库根 `buildenv/0-VLM/`：`vllm.md`（Qwen / GroundingPI）、`triton-sam.md`（Triton）。
+装法不在本目录，在仓库根 `buildenv/0-VLM/`：`vllm.md`（Qwen / GroundingPI）、`triton-sam.md`（Triton）。视觉多模态推理的迁址与软链见 `buildenv/0-VLM/yoloe.md`。
 
 ## 5 加一个服务
 

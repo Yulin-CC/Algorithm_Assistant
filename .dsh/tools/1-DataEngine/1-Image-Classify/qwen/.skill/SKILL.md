@@ -39,14 +39,14 @@ disable-model-invocation: true
     不写正式 `labels/`，不把 `result/` 挪到数据集根，不删 `draft/`。
   - **服务**：vLLM `server/config/vllm_server.json`。联通检查由 **总调度** 先做（`--skip-sam`）。本叶不再探测、**不下任何权重**。
   - **共享客户端**：`REPO/server/util/`（`vllm_client.py` / `common.py`）。
-  - **环境**：Read `skills/tool-build_env/SKILL.md`。本叶：`NEED_TORCH=no`，临时 venv slug=`classify-qwen`，`PKGS=tqdm`。Windows 控制台 `PYTHONUTF8=1`。
+  - **环境**：Read `skills/tool-build-env/SKILL.md`。本叶：`NEED_TORCH=no`，临时 venv slug=`classify-qwen`，`PKGS=tqdm`。Windows 控制台 `PYTHONUTF8=1`。
   - **不做**：不写 `labels/`、不调 SAM、不训练、不下载 Qwen 权重。不执行 `uv cache clean` / `pip uninstall`。
 
 ---
 
 ### 0.1 环境初始化（未通过不得跑）
 
-  按 `skills/tool-build_env/SKILL.md`：uv 建 `$ClsVenv`（**不装 torch**），再：
+  按 `skills/tool-build-env/SKILL.md`：uv 建 `$ClsVenv`（**不装 torch**），再：
 
     ```bash
     uv pip install --python "$PY" tqdm
