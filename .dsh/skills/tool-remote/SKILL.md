@@ -182,3 +182,46 @@ print(len(imgs), len(js), len(imgs-js), len(js-imgs))
 - [ ] 删临时包（若有）
 - [ ] 更新项目 TODO（若有）后再做下一个
 ```
+
+## 硬超时（子代理里必须加）
+
+`ConnectTimeout` 只管 TCP 建连。链路丢包时 ssh 会卡在 banner 交换或等远端输出，`ConnectTimeout` 管不到这个阶段，进程就一直挂着。实测这个挂起会让本机子代理在等工具结果时被判定「没有进展」而整轮掐掉，活干完了也交不回。
+
+在**子代理**里跑 ssh / scp，一律包一层作业 + 硬超时。单条命令 20 秒，长脚本按预期耗时的两倍、最多 10 分钟：
+
+```powershell
+$job = Start-Job -ScriptBlock {
+    param($h, $c)
+    (& ssh -o BatchMode=yes -o ConnectTimeout=8 -o ConnectionAttempts=1 $h $c 2>&1) | Out-String
+} -ArgumentList 'ubuntu@<HOST>', $cmd
+
+if (Wait-Job -Job $job -Timeout 20) {
+    $out = Receive-Job -Job $job
+} else {
+    Stop-Job -Job $job -ErrorAction SilentlyContinue
+    $out = $null   # 当作一次失败，重试
+}
+Remove-Job -Job $job -Force -ErrorAction SilentlyContinue
+# 顺手清残留，避免越积越多
+Get-CimInstance Win32_Process -Filter "Name='ssh.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -like '*ubuntu@<HOST>*' } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+```
+
+配套口径：
+
+- 超时就是一次失败，按派工写的次数重试（通常 2–3 次），**不要**一直等下去，也不要改成只挂 `listen`。
+- 多行远端脚本先写本地文件、base64 传，别在 PowerShell 里堆 `\"`；脚本本身用 `set -u`，失败早退。
+- 本机 `sleep` / `AwaitShell` 空等超过 5 分钟，也会被当成没进展。两次探活之间用房间 `listen --timeout 7200`，或用 `Start-Job` + `Wait-Job -Timeout` 分段等，每段之后必须回一次结果。不写 `--timeout` 的门铃不会自己到点。
+
+`tmp/s6a-watch.ps1` 的 `ProbeSsh` 是这套写法的完整例子。要现成的用这个，已经带重试和清残留：
+
+```powershell
+# 单条命令，20 秒超时，失败重试 3 次；成功退出 0，输出在 stdout
+powershell -NoProfile -ExecutionPolicy Bypass -File .dsh\skills\tool-remote\util\rssh.ps1 -Cmd 'nvidia-smi --query-gpu=index,memory.used --format=csv'
+
+# 本地脚本传上去跑（自动 base64，不碰引号），长脚本给足超时
+powershell -NoProfile -ExecutionPolicy Bypass -File .dsh\skills\tool-remote\util\rssh.ps1 -Script tmp\probe.sh -TimeoutSec 120
+```
+
+换主机加 `-HostId 'caiyulin@<HOST>'`。
