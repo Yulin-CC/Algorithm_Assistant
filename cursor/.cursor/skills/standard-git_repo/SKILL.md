@@ -10,6 +10,15 @@ description: >-
 
 # 🧾 Git 仓库规范
 
+## AlgorithmAssistant 三端统一发布
+
+仅用户要求发布本项目、准备候选、检查发布状态或回退版本时走此流程。单仓 Git 日常操作沿用下文，公共组件同步用 agent-sync。只要求准备或检查时不推送。
+
+1. 先读同级 `../shared/RELEASE.md`。在四目录的父目录运行 `py -3 shared/tools/release.py --help`。若独立工作区没有 Shared，常规 Git 仍可用，统一发布请切到完整工作区。
+2. 使用已确认的 106 发布仓与 github/main。先核对本地清单、106 基线和 GitHub 分支。只打包点名文件，私人内容在独立发布副本脱敏。不要将整个工作区上传。发生分叉或冲突先报告。
+3. 在独立候选目录验证，逐文件审查差异、跨团队影响、测试结果和旧版恢复点。明确授权推送后才发布。版本标签按用户要求创建，推送结果不明确先 verify。交付提交号、目标分支、标签、验证范围和限制。
+
+
   - **概述**: 一个目录从「没有版本控制」到「推上远程」的完整口径。前半段是**本地基线**：先分类哪些文件不该进库，写 `.gitignore`，再 `git init`，拍第一个快照。后半段是**远程提交**：校验凭据、脱敏、推 GitLab / GitHub。两段共用同一份忽略清单和同一条密钥红线。**本机是 Windows**，命令一律给 PowerShell 写法；服务器仓上的操作换 bash 写法的对应命令。
   - **日期**: 2026-11-26
 
@@ -235,83 +244,17 @@ description: >-
 
 ## 4 remote 与凭据
 
-  - **认证方式**：统一 **HTTP/HTTPS** + Token；`credential.helper=store` 缓存于 `~/.git-credentials`。
-  - **remote 命名**：`github`（个人）、`gitlab`（团队）；`<仓库标识>` 是 `git remote` 别名，不是分支名。
-  - **默认分支策略（双远程）**：
-    - **GitHub**：只维护 `main`，**不要**保留 `yulin-dev`。本地在 `yulin-dev` 开发时，用 `git push github yulin-dev:main` 快进到 `main`；若 GitHub 上已有 `yulin-dev`，push 后 `git push github --delete yulin-dev`，本地跟踪改回 `gitlab/yulin-dev`。
-    - **GitLab**：保留 `yulin-dev`。push 到 `gitlab yulin-dev`，再通过网页 **Merge Request** 合进 `main`（见 §7.2）。合完默认**不删** GitLab 的 `yulin-dev`。
-  - **凭据安全（强制）**：
-    - **禁止**在对话中向用户索要 Token，**禁止**接受用户在聊天里粘贴的 Token。
-    - **禁止**将 Token 写入 shell 命令、`echo`、日志或任何 Agent 可回显的输出。
-    - 新仓库 / 目标平台无缓存凭据时，**停止 push**，仅指引用户**在本机终端自行**配置（见 §4.3），配置完成后再继续。
-  - **注意**：未经用户明确同意，不得 `git push --force`；受保护分支被拒绝时，改用 `pull --allow-unrelated-histories` 合并。
-
 ### 4.1 检查 remote 与凭据
 
-  - 在项目根目录执行。只判断凭据**有没有**，不读、不打印内容：
-
-    ```powershell
-    git rev-parse --is-inside-work-tree
-    git config user.name
-    git config user.email
-    git config --global credential.helper
-    git remote -v
-    Test-Path "$HOME\.git-credentials"
-    Select-String -Path "$HOME\.git-credentials" -Pattern 'github\.com' -Quiet -ErrorAction SilentlyContinue
-    Select-String -Path "$HOME\.git-credentials" -Pattern '<gitlab-host>' -Quiet -ErrorAction SilentlyContinue
-    git status -sb
-    ```
-
-  - `<gitlab-host>` 取自 `git remote get-url gitlab` 的域名（如 `doc.geoai.com`）。
-  - **禁止** `Get-Content "$HOME\.git-credentials"`。要看的话只看有没有对应主机，`Select-String -Quiet` 返回布尔即可。
+确认远端别名、仓库归属、推送目标和分支。只展示脱敏后的主机、仓库名与分支。使用当前主机已配置的 Git 身份，不读取或打印凭据文件。
 
 ### 4.2 缺少 remote 时
 
-  - 指引用户新建链接：
+由用户确认平台和仓库后再添加对应的无密钥 URL。多远端项目分别核对，禁止猜测目标或覆盖已有配置。
 
-    ```powershell
-    git remote add <仓库标识> <远程仓库URL>
-    # 例：git remote add gitlab http://doc.geoai.com:5002/geoai/ai/yoloe.git
-    ```
+### 4.3 缺少凭据时
 
-  - 加远程之前回头确认 §2：历史里没有密钥，否则推上去等于公开。
-
-### 4.3 缺少凭据时（用户自行写入）
-
-  - 触发条件：目标 `<仓库标识>` 对应主机在 `~/.git-credentials` 中**无记录**，或 push 报 `could not read Username` / 认证失败。
-  - **立即停止**，不得继续 push；向用户说明「该平台凭据未缓存」，并给出以下指引（**对话中不出现 Token 字样以外的敏感信息，不索要 Token**）：
-
-  **(1)** 在平台创建访问凭据
-
-  | 平台 | 创建路径 | 所需权限 |
-  | ---- | -------- | -------- |
-  | GitHub | Settings → Developer settings → Personal access tokens | `repo` |
-  | GitLab | Settings → Access Tokens | `write_repository` |
-
-  **(2)** 用户在本机终端自行写入（Agent **不得代写**）
-
-    ```powershell
-    git config --global credential.helper store
-
-    # 将 <平台用户名> 与 <访问凭据> 替换为实际值后，在本机终端执行：
-    # 注意：必须是 https://（两个斜杠），写成 https: 会导致认证失败
-    Add-Content -Path "$HOME\.git-credentials" -Value "https://<平台用户名>:<访问凭据>@github.com"
-
-    # GitHub 占位符（切勿把真实凭据写进 Skill 或对话）：
-    # Add-Content -Path "$HOME\.git-credentials" -Value "https://<GitHub用户名>:<PAT>@github.com"
-
-    # GitLab 占位符：
-    # Add-Content -Path "$HOME\.git-credentials" -Value "https://<平台用户名>:<访问凭据>@doc.geoai.com:5002"
-    ```
-
-  **(3)** 用户回复「已配置」后，Agent 执行 §5.4 连通性与 Token 校验；通过后再进入 §5。
-
-  - **注意**：
-    - 缺少 remote 或凭据时**停止**，等用户自行补全并确认后再继续。
-    - 凭据行格式必须为 `https://用户名:凭据@主机`；`https:`（少一个 `/`）会导致 `could not read Username`。
-    - 若用户在聊天中误发凭据，**不要**写入文件或回显；提醒其立即在平台撤销并重新生成。
-
----
+暂停推送，请用户在目标主机使用平台登录流程或系统凭据管理器完成授权。不要在会话中索取令牌，不把密钥写入 URL、脚本、配置示例或工单。恢复后执行 §5.4。
 
 ## 5 打印现状并与用户确认
 
@@ -360,7 +303,7 @@ description: >-
 
   | 检查 | 要替换 | 不替换 |
   | ---- | ------ | ------ |
-  | 本机路径 | 绝对路径（`/home/...`、`/data/...`）、`~`、盘符（`C:\`、`Z:\`）、指向仓库外数据或环境的相对路径 | `util/app.py` 这类仓库内相对路径 |
+  | 本机路径 | 内部地址和用户目录 | 改用示例路径或环境变量 |
   | IP | 具体 IPv4 / IPv6，含写在 URL 里的 | `0.0.0.0`、`127.0.0.1` |
   | Token / Key | `api_key`、`token`、`secret`、`password` 的赋值；`ghp_`、`github_pat_`、`glpat-`、`sk-`、`AKIA`、`Bearer` 等前缀 | 文档里的占位符本身（`<token>`、`<api-key>`） |
 
@@ -429,60 +372,9 @@ description: >-
     - 这次 diff 没碰到的旧文件，不要为了脱敏去改；它们留到下次被修改时再走本节。
     - 本检查不能替代 `.gitignore`；`0-Agent-demo/` 必须被忽略。
 
-### 5.4 连通性与 Token 校验
+### 5.4 连通性与权限核验
 
-  - **时机**: 用户 §5.2 / §5.3 确认后、§6 执行 `add` / `commit` / `push` **之前**；凭据刚配置完（§4.3 步骤 3）亦执行本节。
-  - **目的**: 提前发现「凭据格式错误 / Token 失效 / 无写权限 / 网络不通」，避免 commit 完成后才 push 失败。
-  - **原则**: 全程 `GIT_TERMINAL_PROMPT=0`（禁止交互式索要凭据）；**禁止**读取或输出 `~/.git-credentials` 明文。
-
-  - 在项目根目录**顺序执行**（将 `<仓库标识>`、`<分支>` 替换为用户确认值）：
-
-    ```powershell
-    $env:GIT_TERMINAL_PROMPT = 0
-    $url  = git remote get-url <仓库标识>
-    $host_ = ([uri]$url).Host
-
-    # A. 凭据是否已缓存
-    if (-not (Select-String -Path "$HOME\.git-credentials" -Pattern ([regex]::Escape($host_)) -Quiet -ErrorAction SilentlyContinue)) {
-      Write-Host "FAIL: 凭据未缓存 ($host_)"; exit 1 }
-
-    # B. 凭据行格式（常见错误：写成 https: 而非 https://）
-    if (-not (Select-String -Path "$HOME\.git-credentials" -Pattern ([regex]::Escape($host_)) |
-              Where-Object { $_.Line -match '^https?://' })) {
-      Write-Host "FAIL: 凭据格式错误，须为 https://用户名:凭据@主机"; exit 1 }
-
-    # C. git 能否读取凭据（仅看 exit code，不回显）
-    "url=$url" | git credential fill | Out-Null
-    if ($LASTEXITCODE -ne 0) { Write-Host "FAIL: git 无法读取凭据"; exit 1 }
-
-    # D. 仓库可达 + Token 读权限
-    git fetch <仓库标识>
-    if ($LASTEXITCODE -ne 0) { Write-Host "FAIL: fetch 失败（网络或 Token 读权限）"; exit 1 }
-
-    # E. Token 写权限（dry-run，不实际上传对象）
-    git push --dry-run <仓库标识> <分支>
-    if ($LASTEXITCODE -ne 0) { Write-Host "FAIL: push dry-run 失败（Token 无效或无写权限）"; exit 1 }
-
-    Write-Host "OK: 连通性与 Token 校验通过"
-    ```
-
-  - **失败处理**（停止 §6，不得继续 push）：
-
-    | 现象 | 可能原因 | 处理 |
-    | ---- | -------- | ---- |
-    | `FAIL: 凭据未缓存` | `~/.git-credentials` 无对应主机 | → §4.3 |
-    | `FAIL: 凭据格式错误` | `https:` 少 `/` 或缺少协议头 | → §4.3，强调 `https://` |
-    | `FAIL: git 无法读取凭据` | `credential.helper` 未配置或格式损坏 | → §4.3 |
-    | `could not read Username` | 同上，多为格式错误或 helper 未生效 | → §4.3 |
-    | `Authentication failed` / `403` / `Invalid username or token` | Token 过期或权限不足 | → §4.3，提示重新生成并检查 `repo` / `write_repository` |
-    | `fetch` 超时 | 网络问题 | → §6.1 网络超时配置后重试 §5.4 |
-
-  - **向用户汇报**（仅说明通过 / 失败原因，禁止输出凭据）：
-    - 目标 `<仓库标识>` / URL / `<分支>`
-    - 各项检查结果：`凭据缓存` / `凭据格式` / `credential fill` / `fetch` / `push --dry-run`
-    - 全部通过后方可进入 §6
-
----
+在已确认的仓库内用 Git 非交互查询目标分支。远端不可达或认证失败时停止推送并脱敏报告。读取成功只证明当前可读。推送前核对最新提交、目标分支与写入授权，遇到保护规则走合并请求。
 
 ## 6 提交与推送
 
@@ -668,11 +560,11 @@ b"` 在 PowerShell 里换行会被吃掉，多行一定用 `-F -`。
 
 ### 9.2 推远程
 
-  - [ ] `~/.git-credentials` 有对应主机，格式是 `https://`（不是 `https:`）
+  - [ ] 已核对远端和当前主机的授权状态。
   - [ ] `GIT_TERMINAL_PROMPT=0`，全程没有向用户索要凭据
   - [ ] §5.2 五项确认齐全，commit message 用户认过
   - [ ] §5.3 命中项以占位符进 index，工作区已还原本机值，`$backup` 已删
-  - [ ] §5.4 五项校验（凭据缓存 / 格式 / `credential fill` / `fetch` / `push --dry-run`）全通过
+  - [ ] §5.4 远端查询成功，基线一致。
   - [ ] `git show HEAD:<file>` 里是占位符，磁盘上是本机值
   - [ ] 推完 `git branch -vv` 显示的跟踪分支是预期的那个（GitHub 不留 `yulin-dev`）
 

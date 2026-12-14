@@ -18,3 +18,5 @@
 - 在本目录运行 `py -3 -B -m unittest discover -s tests` 做隔离演练。
 
 本地文件检查按需触发，不联网、不轮询。尚无 Git 或远程发布依赖。
+
+统一仓发布与组件同步分开执行。发布到 GitHub 前请阅读 [106 发布手册](RELEASE.md)。
