@@ -7,7 +7,7 @@
 #
 # 用法（PowerShell）：
 #   powershell -NoProfile -File .dsh\skills\tool-remote\util\rssh.ps1 -Cmd 'hostname'
-#   powershell -NoProfile -File ... -Script tmp\probe.sh -TimeoutSec 120
+#   powershell -NoProfile -File ... -Script .tmp\probe.sh -TimeoutSec 120
 #
 # 退出码：
 #   0   成功，远端输出在 stdout

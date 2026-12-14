@@ -1,11 +1,11 @@
 # Cursor 版 → DeepSeek Harness 版：迁移对照
 
 本文件回答一个问题：**同样的团队、技能和房间，换成 DSH 之后哪些文件动了、为什么动。**
-只写差异与理由；日常怎么干活看 [AGENTS.md](AGENTS.md) 和 [README.md](README.md)。
+只写差异与理由；日常怎么干活看 [AGENTS.md](../AGENTS.md) 和 [README.md](../README.md)。
 
-- 源：`../Algorithm_Assistant/`（Cursor 版，仍在用）
-- 目标：本目录（DSH 版）
-- 日期：2026-11-25
+- 源：`../../Algorithm_Assistant/`（Cursor 版，仍在用）
+- 目标：本仓根（DSH 版；本文件在 `docs/` 下）
+- 日期：2026-11-25（2026-12-14 目录整理，见 §2 末注）
 
 ---
 
@@ -33,10 +33,14 @@
 | `.cursor/tools/` | `.dsh/tools/` | 原样搬；叶子路径引用已改 `.dsh` |
 | `.cursor/server/` | `.dsh/server/` | 原样搬；服务地址与台账不动 |
 | `.cursor/README.md` | `.dsh/README.md` | 改写：附录 B 从「Cursor 怎么扫技能」换成「DSH 怎么发现技能和角色卡」 |
-| `workarea/`、`buildenv/`、`三层技术结构.html` | 同名 | 原样搬；路径里的 `.cursor` 改 `.dsh`，服务器侧地址保留 |
+| `workarea/`、`buildenv/` | 同名 | 原样搬；路径里的 `.cursor` 改 `.dsh`，服务器侧地址保留 |
+| `三层技术结构.html` | `docs/三层技术结构.html` | 原样搬 |
 | `README.md` | `README.md` | 改写：怎么开始、结构树、编制、房间、新增 §9 DSH 能力 |
-| `开发日志.md` | `开发日志.md` | 历史不动，末尾追加本次移植一条 |
-| `tmp/`（108 MB 现场） | `tmp/`（空） | 临时文件不搬 |
+| `开发日志.md` | `docs/开发日志.md` | 历史不动，末尾追加本次移植一条 |
+| `MIGRATION.md`（本文件） | `docs/MIGRATION.md` | 2026-12-14 与开发日志、结构图一起收进 `docs/` |
+| `tmp/`（108 MB 现场） | `.tmp/`（空） | 临时文件不搬；2026-12-14 目录改名 `.tmp/`，`.gitignore` 同步 |
+
+**2026-12-14 整理**：仓库根只留 `AGENTS.md`、`README.md`、`.gitignore`、`.gitattributes` 四个文件，加 `buildenv/`、`workarea/`、`docs/`、`.tmp/`、`.dsh/` 五个目录；说明类文档进 `docs/`，临时目录由 `tmp/` 改名 `.tmp/`。上表 DSH 列已按新位置写。
 
 ---
 
@@ -120,7 +124,7 @@
 | 没搬 | 理由 |
 | --- | --- |
 | 13 张客户票与票内 `util/` | 是一次次任务的现场，不是结构；需要时从隔壁按票名取 |
-| `tmp/`（108 MB 样本、冒烟脚本） | 临时资产，不属结构 |
+| `tmp/`（108 MB 样本、冒烟脚本） | 临时资产，不属结构；本仓用 `.tmp/` |
 | `HANDOFF-*.md`、`room.md`、`online.json` | 上一个运行周期的房间状态 |
 | `.cursor/hooks.json`、`agents/hooks/` | DSH 无对应机制 |
 | `.cursor/rules/*.mdc` 的 `alwaysApply` 头 | 由 `AGENTS.md` 的位置本身表达 |

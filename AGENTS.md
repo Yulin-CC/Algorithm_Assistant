@@ -4,7 +4,7 @@
 
 - 平台：DeepSeek Harness（下称 DSH）。Cursor 版的规则在隔壁 `Algorithm_Assistant/.cursor/rules/`，两边不共用文件。
 - 产线根 `REPO` = 本工作区的 `.dsh/`。**不是**用户家目录 `~/.dsh/`。
-- 移植对照：[MIGRATION.md](MIGRATION.md)。本文件只写「现在怎么做」。
+- 移植对照：[docs/MIGRATION.md](docs/MIGRATION.md)。本文件只写「现在怎么做」。
 
 ---
 
@@ -21,7 +21,7 @@
 本节对组长和五名工程师都算。
 
 - **路径**：`data_root`、算法仓、票、槽必须来自用户或派工 prompt。**禁止猜盘**，不沿用别的机器上没确认的地址。
-- **临时文件**：只写仓库根 `tmp/`。不写 `.dsh/_tmp/`，也不写到 `tmp/` 以外的地方。根目录只允许 `workarea/`（工作地图）、`buildenv/`（施工蓝图）、`tmp/`。
+- **临时文件**：只写仓库根 `.tmp/`。不写 `.dsh/_tmp/`，也不写到 `.tmp/` 以外的地方。根目录只允许 `workarea/`（工作地图）、`buildenv/`（施工蓝图）、`docs/`（文档）、`.tmp/`（临时文件）。
 - **本机是 Windows**：不起 vLLM、SAM、训练服务；这些都在服务器上跑。要操作或切换服务器先 Read `workarea/link.md`；没填主机或目录就问。
 - **位置分四处**：`buildenv/` 是从零搭一个算法仓的蓝图；`workarea/` 是这台机器上东西在哪、怎么起；`.dsh/server/` 是服务端口、模型名、客户端、台账；`.dsh/server/config/*.json` 是程序读的地址。
 - **装服务/仓库**：用户说「搭一下某个仓」时先读 `buildenv/<仓名>.md`，照蓝图走：先问装到哪 → 拿源码 → `standard-project-merge` 整理 → 装环境 → 验证。装好把实际路径写进 `workarea/env-<主机>/projects.md`。
@@ -40,11 +40,11 @@
 | Cursor | `/path/to/home/1-project/z-OTHERS/Algorithm_Assistant`（`ubuntu@<HOST>`，有 `.git`） | `github.com/Yulin-CC/Algorithm_Assistant`，`main` |
 | DSH | `/path/to/home/1-project/z-OTHERS/Algorithm_Assistant_dsh`（同一台，有 `.git`） | 同一个仓，`dsh` 分支 |
 
-口径：不带主机、票、机器路径、服务台账；`.gitignore` 排除 `tmp/`、`__pycache__`、`customer/`、`team/online.json`、`team/room.md`、`team/HANDOFF-*`。
+口径：不带主机、票、机器路径、服务台账；`.gitignore` 排除 `.tmp/`、`__pycache__/`、`customer/`、`team/online.json`、`team/room.md`、`team/HANDOFF-*`。
 
 更新流程：先把改动同步到对应版本的仓，`git status` 干净再提交：Cursor 版推 `main`，DSH 版推 `dsh`。**不要在本机新建干净仓副本**，也不要把本机路径写进服务器仓的文件。
 
-> 服务器上跑的还是 Cursor 版（`/path/to/home/.cursor`）。DSH 版目前只在本机；要上服务器先按 `MIGRATION.md` §4 迁一次，再改 `workarea/link.md` 的对应行。
+> 服务器上跑的还是 Cursor 版（`/path/to/home/.cursor`）。DSH 版目前只在本机；要上服务器先按 `docs/MIGRATION.md` §4 迁一次，再改 `workarea/link.md` 的对应行。
 
 ---
 

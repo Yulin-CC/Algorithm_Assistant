@@ -61,7 +61,7 @@ description: >-
 
   | 类别 | 典型条目 | 为什么 |
   |------|----------|--------|
-  | **运行产物** | `.venv/`、`__pycache__/`、`*.py[oc]`、`dist/`、`build/`、`logs/`、`tmp/`、`runs/`、`_tmp/` | 可重建、天天变，进库只会让 diff 全是噪音 |
+  | **运行产物** | `.venv/`、`__pycache__/`、`*.py[oc]`、`dist/`、`build/`、`logs/`、`tmp/`、`.tmp/`、`runs/`、`_tmp/` | 可重建、天天变，进库只会让 diff 全是噪音 |
   | **数据与业务资料** | `data/`、`customer/`、`datasets/`、`weights/`、`*.ckpt`、`*.pth`、`*.parquet` | 体积大、含客户信息或行踪轨迹，不该随代码分发 |
   | **密钥与凭据** | `.env`、`*.key`、`*.pem`、`credentials.json`、`config/*secret*.json`、`**/mcp.json`（含 token 时） | 泄露即账单风险；历史不可撤回，见 §2 |
 
@@ -74,6 +74,7 @@ description: >-
     *.py[oc]
     logs/
     tmp/
+    .tmp/
     _tmp/
 
     # 数据与业务资料

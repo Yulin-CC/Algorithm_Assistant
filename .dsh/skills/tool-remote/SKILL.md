@@ -214,14 +214,14 @@ Get-CimInstance Win32_Process -Filter "Name='ssh.exe'" -ErrorAction SilentlyCont
 - 多行远端脚本先写本地文件、base64 传，别在 PowerShell 里堆 `\"`；脚本本身用 `set -u`，失败早退。
 - 本机 `sleep` / `AwaitShell` 空等超过 5 分钟，也会被当成没进展。两次探活之间用房间 `listen --timeout 7200`，或用 `Start-Job` + `Wait-Job -Timeout` 分段等，每段之后必须回一次结果。不写 `--timeout` 的门铃不会自己到点。
 
-`tmp/s6a-watch.ps1` 的 `ProbeSsh` 是这套写法的完整例子。要现成的用这个，已经带重试和清残留：
+`.tmp/s6a-watch.ps1` 的 `ProbeSsh` 是这套写法的完整例子。要现成的用这个，已经带重试和清残留：
 
 ```powershell
 # 单条命令，20 秒超时，失败重试 3 次；成功退出 0，输出在 stdout
 powershell -NoProfile -ExecutionPolicy Bypass -File .dsh\skills\tool-remote\util\rssh.ps1 -Cmd 'nvidia-smi --query-gpu=index,memory.used --format=csv'
 
 # 本地脚本传上去跑（自动 base64，不碰引号），长脚本给足超时
-powershell -NoProfile -ExecutionPolicy Bypass -File .dsh\skills\tool-remote\util\rssh.ps1 -Script tmp\probe.sh -TimeoutSec 120
+powershell -NoProfile -ExecutionPolicy Bypass -File .dsh\skills\tool-remote\util\rssh.ps1 -Script .tmp\probe.sh -TimeoutSec 120
 ```
 
 换主机加 `-HostId 'caiyulin@<HOST>'`。
