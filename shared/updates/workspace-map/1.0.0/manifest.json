@@ -1,0 +1,11 @@
+{
+  "component": "workspace-map",
+  "version": "1.0.0",
+  "kind": "code",
+  "source": "codex",
+  "files": {
+    "engine/map_inventory.py": "b5becced4849860aadcc4dada8e59fdf536a5dc7bdf460120c86e6051441f8d7",
+    "engine/map_refresh.py": "77f16daf1568ccb814ccb96f6f5fb90be859b5adea8aa22a025ad117e017d554"
+  },
+  "notes": "82e0e1a8abf20013e533864e618ca42cbd5889f7029276fe28b410ccc71010a2"
+}

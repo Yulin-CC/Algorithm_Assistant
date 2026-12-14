@@ -1,0 +1,20 @@
+# AlgorithmAssistant Shared
+
+本地更新中心。Cursor、DSH、Codex 各自运行，只有跨助手更新时才需要本目录。请在对应助手的根目录执行命令。Python 3.10+，仅使用标准库。
+
+| 需求 | 命令 |
+|---|---|
+| 当前仓检查更新 | `py -3 ../shared/tools/sync.py check` |
+| 三仓状态 | `py -3 ../shared/tools/sync.py matrix` |
+| 看工作地图说明与代码差异 | `py -3 ../shared/tools/sync.py diff workspace-map` |
+
+## 第一次试点
+
+[工作地图 1.0.0](updates/workspace-map/1.0.0/UPDATE.md) 以 Codex 与 DSH 一致的采集、刷新脚本为参考。Cursor 保留独立实现。首次核对三端 list 的四个环境及条目计数。后续以 matrix 实时输出为准。
+
+- [协作协议](PROTOCOL.md) 管理发布、适配、回退。
+- [注册表](registry.json) 指定受管文件，components 放草稿，updates 放不可覆盖的发布快照，status 按平台、组件保存本地基线。
+- [更新说明模板](templates/UPDATE.md) 适用于代码包和流程包。standards 可放审核后的通用规范。
+- 在本目录运行 `py -3 -B -m unittest discover -s tests` 做隔离演练。
+
+本地文件检查按需触发，不联网、不轮询。尚无 Git 或远程发布依赖。
