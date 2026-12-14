@@ -1,0 +1,28 @@
+# 运行产物
+tmp/
+.tmp/
+_tmp/
+**/__pycache__/
+*.pyc
+
+# 客户票与房间运行态（具体文件名见各子目录 .gitignore）
+customer/
+.dsh/customer/          # 旧位置，2026-12-14 已搬到根上 customer/；留着防万一
+room.md
+online.json
+online.json.tmp
+.room.lock
+.room.bell.json
+
+# 本机私有覆盖
+*.local.md
+AGENTS.local.md
+
+# 密钥与凭据（与 skills/standard-git-repo §1 一致）
+.env
+workarea/.env
+
+/workarea/env-*/map.json
+/workarea/env-*/map.json.tmp
+/workarea/env-*/README.md
+/.tmp/
