@@ -1,16 +1,25 @@
 <div align="center">
 
-# 🧭 视觉算法工程师助手
+# 🧭 视觉算法助手 · DeepSeek Harness
 
-**依托 Cursor 与 DeepSeek Harness 的适配视觉算法工程师的 Agent 助手**
+**在 DeepSeek Harness 中由主会话拆解任务，按角色卡派给子代理，再汇总验收结果。**
 
-<p>
-  <img src="https://img.shields.io/badge/技能-20-64748b?style=flat-square" alt="技能 20">
-  <img src="https://img.shields.io/badge/工程师-5-334155?style=flat-square" alt="工程师 5">
-  <img src="https://img.shields.io/badge/数据引擎-5-0f766e?style=flat-square" alt="数据引擎 5">
-  <img src="https://img.shields.io/badge/客户票-按需创建-64748b?style=flat-square" alt="客户票按需创建">
-</p>
+| 📁 工作区 | 📚 项目技能 | 🔄 公共更新 |
+| :---: | :---: | :---: |
+| `dsh/` | **21** 项 | [agent-sync](.dsh/skills/agent-sync/SKILL.md) |
 
+[项目首页](../README.md) · [Cursor](../cursor/README.md) · [DeepSeek Harness](../dsh/README.md) · [Codex](../codex/README.md) · [Shared](../shared/README.md)
+
+</div>
+
+**从这里开始**　默认分支 `main` 同时包含三个助手。首次下载后，用 DeepSeek Harness 打开 **`Algorithm_Assistant/dsh/`**。已有仓库可直接选择该子目录，无需切换分支。
+
+```bash
+git clone https://github.com/Yulin-CC/Algorithm_Assistant.git
+cd Algorithm_Assistant/dsh
+```
+
+在新会话中说「请进行项目初始化，只配置本机」。数据、算法仓和算力环境按需登记。下面的路径和命令均以 `dsh/` 为工作区根目录。
 
 <p>
   <a href="#what">🧭 这是什么</a>　·　<a href="#start">🚀 怎么开始</a>　·　<a href="#layout">📁 仓库结构</a>　·　<a href="#team">👥 团队架构</a>　·　<a href="#flow">🔀 请求流程</a>
@@ -18,7 +27,7 @@
   <a href="#room">💬 组长房间</a>　·　<a href="#engineers">👷 工程师</a>　·　<a href="#skills">📚 技能</a>　·　<a href="#engines">⚙️ 数据引擎</a>　·　<a href="#tickets">🎫 客户票</a>　·　<a href="#dsh">🧩 DSH 能力</a>
 </p>
 
-</div>
+
 
 ---
 
@@ -26,28 +35,17 @@
 
 ## 🧭 这是什么
 
-面向视觉算法工程师的 Agent 助手。依托工程师已有的训练框架和工作习惯，提供从项目管理、数据整理到模型实验的高效，无感知的全流程辅助。
+DeepSeek Harness 从 [AGENTS.md](AGENTS.md) 加载常驻规则，主会话按 [角色卡](.dsh/roles/) 派工。子代理接收任务所需的路径和验收标准，完成后把结果交回主会话。
 
-- **团队协作。** 项目、数据、模型、测试和运维五位专业子 Agent 协同工作，实现从任务规划到结果交付的完整流程。
-- **工作地图。** 记录项目、数据、服务器和服务的位置，让助手持续了解开发环境，减少重复配置与路径确认。
-- **数据引擎。** 集成数据整理、自动标注、图像识别、标注质检、检测与分割等能力，打通视觉数据处理流程。
-- **项目隔离。** 基于项目的工作，会建立独立工作区，拥有独立的数据、训练环境、配置和实验记录，过程可追溯。
-- **任务隔离。** 基于独立任务的工作，如大型数据处理等临时任务，会单独开一张客户票，记下数据、步骤和进度，与项目工作区分开。
-- **习惯学习。** 持续观察并积累用户的开发习惯与技术偏好，让助手逐渐理解你的工作方式，并在后续任务中主动适配。
+> 例如「先抽 12 张 LabelMe 样本转成 YOLO 检测框，输出到新目录，叠图检查后再决定是否批量转换。」
 
-本仓是 DeepSeek Harness 版；Cursor 版在同一个 GitHub 仓的 `main` 分支（本机是隔壁 `AlgorithmAssistant/cursor/`），两边结构同源、文件不共用。移植对照见 [docs/MIGRATION.md](docs/MIGRATION.md)。
-
----
+处理数据时提供实际路径。训练与推理使用你指定的算法仓和算力环境。客户工单、工作地图和服务配置由各工作区独立维护。
 
 <a id="start"></a>
 
 ## 🚀 0 怎么开始
 
-### 0.1 怎么唤醒它
-
-用 DeepSeek Harness **打开这个目录**（工作目录选 `AlgorithmAssistant/dsh`），新开一条对话，说 **「请进行项目初始化」**
-
-Agent 会询问你以下相关事项
+### 0.1 初始化需要哪些信息
 
 | 问什么 | 举例 | 没给会怎样 |
 | --- | --- | --- |
@@ -253,7 +251,7 @@ flowchart TD
 
 | 层 | 数量 | 入口 |
 | --- | --- | --- |
-| 🎯 调度 | 6 | 数据引擎、开票、金字塔、识图、三槽训练、源码适配 |
+| 🎯 调度 | 7 | 数据引擎、开票、金字塔、识图、三槽训练、源码适配、跨助手更新 |
 | 📐 规范 | 10 | README、git 首页、脚本、skill、数据集合并、叶子闸门、项目合并、Agent-demo、QuickStart、Git 仓 |
 | 🔧 工具 | 4 | 改标签、装环境、弱标签、SSH |
 
@@ -283,7 +281,7 @@ flowchart TD
 
 ## 🎫 8 客户票
 
-票在工作区根 `customer/`，本机现有三张历史 `proj` 票（客户现场，不进库）；Cursor 版那 23 张留在隔壁 `AlgorithmAssistant/cursor/customer/`。初始化完成之后，要开新票就说「客户任务」。要拆长列表就给目标文件，项目工程师开 `customer/proj-<yymmdd>-<slug>/`。助手按 `agent-customer-task` 建 `.skill`、`require/`、`util/` 和 `todo.md`。进度只写该票 `todo.md`。票里的路径必须人给，不要猜。
+工单保存在当前工作区的 `customer/`，不随 Git 分发。要开新票就说「客户任务」。要拆长列表就给目标文件，项目工程师开 `customer/proj-<yymmdd>-<slug>/`。助手按 `agent-customer-task` 建 `.skill`、`require/`、`util/` 和 `todo.md`。进度只写该票 `todo.md`。票里的路径必须人给，不要猜。
 
 票内 `.skill/SKILL.md` 是**说明文件**，不是 DSH 技能，不进目录扫描；要跑就走票里的 `require/` 和 `util/`。
 
@@ -297,7 +295,7 @@ flowchart TD
 
 | 能力 | 怎么用 | 替代了 Cursor 版的什么 |
 | --- | --- | --- |
-| `AGENTS.md` | 仓库根常驻规则，自动加载，子代理同享 | `rules/*.mdc` 的 `alwaysApply` |
+| `AGENTS.md` | 工作区根常驻规则，自动加载，子代理同享 | `rules/*.mdc` 的 `alwaysApply` |
 | 技能热发现 | 改 `.dsh/skills/` 即刻生效 | 重开对话才刷新技能列表 |
 | `subagent` / `send_message` | 派工；同一棒续派不用重开 | 再派一次 |
 | `list_agents` | 看子代理在不在跑 | 无 |
@@ -308,3 +306,13 @@ flowchart TD
 | `todo_write` | 长目标当场列步骤 | 无 |
 
 细节和边界见 [AGENTS.md](AGENTS.md) §10 与 [docs/MIGRATION.md](docs/MIGRATION.md)。
+
+## 工作地图与公共更新
+
+| 目的 | 在当前工作区运行 |
+| --- | --- |
+| 查看本机已登记的环境 | `py -3 -m engine.workspace_map list` |
+| 检查当前助手的公共组件 | `py -3 ../shared/tools/sync.py check` |
+| 比较三端已登记组件 | `py -3 ../shared/tools/sync.py matrix` |
+
+以上命令只读。使用公共更新时保留同级的 `shared/`，比较三端还需保留三个助手目录。新克隆的仓库可能显示“未登记”，验收与回退方法见 [Shared 协作协议](../shared/PROTOCOL.md)。

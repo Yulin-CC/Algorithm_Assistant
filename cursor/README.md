@@ -1,16 +1,25 @@
 <div align="center">
 
-# 🧭 视觉算法工程师助手
+# 🧭 视觉算法助手 · Cursor
 
-**依托 Cursor 与 DeepSeek Harness 的适配视觉算法工程师的 Agent 助手**
+**在 Cursor 中由组长协调五类工程师，用项目规则、角色卡和组长房间跟踪任务。**
 
-<p>
-  <img src="https://img.shields.io/badge/技能-20-64748b?style=flat-square" alt="技能 20">
-  <img src="https://img.shields.io/badge/工程师-5-334155?style=flat-square" alt="工程师 5">
-  <img src="https://img.shields.io/badge/数据引擎-6-0f766e?style=flat-square" alt="数据引擎 6">
-  <img src="https://img.shields.io/badge/客户票-按需创建-64748b?style=flat-square" alt="客户票按需创建">
-</p>
+| 📁 工作区 | 📚 项目技能 | 🔄 公共更新 |
+| :---: | :---: | :---: |
+| `cursor/` | **21** 项 | [agent-sync](.cursor/skills/agent-sync/SKILL.md) |
 
+[项目首页](../README.md) · [Cursor](../cursor/README.md) · [DeepSeek Harness](../dsh/README.md) · [Codex](../codex/README.md) · [Shared](../shared/README.md)
+
+</div>
+
+**从这里开始**　默认分支 `main` 同时包含三个助手。首次下载后，用 Cursor 打开 **`Algorithm_Assistant/cursor/`**。已有仓库可直接选择该子目录，无需切换分支。
+
+```bash
+git clone https://github.com/Yulin-CC/Algorithm_Assistant.git
+cd Algorithm_Assistant/cursor
+```
+
+在新会话中说「请进行项目初始化，只配置本机」。数据、算法仓和算力环境按需登记。下面的路径和命令均以 `cursor/` 为工作区根目录。
 
 <p>
   <a href="#what">🧭 这是什么</a>　·　<a href="#start">🚀 怎么开始</a>　·　<a href="#layout">📁 仓库结构</a>　·　<a href="#team">👥 团队架构</a>　·　<a href="#flow">🔀 请求流程</a>
@@ -18,7 +27,7 @@
   <a href="#room">💬 组长房间</a>　·　<a href="#engineers">👷 工程师</a>　·　<a href="#skills">📚 技能</a>　·　<a href="#engines">⚙️ 数据引擎</a>
 </p>
 
-</div>
+
 
 ---
 
@@ -26,35 +35,17 @@
 
 ## 🧭 这是什么
 
-面向视觉算法工程师的 Agent 助手。依托工程师已有的训练框架和工作习惯，提供从项目管理、数据整理到模型实验的高效，无感知的全流程辅助。
+Cursor 通过 [项目规则](.cursor/rules/algorithm-assistant.mdc) 和 [角色卡](.cursor/agents/) 安排项目、数据、训练、测试与运维工作。组长房间记录并行任务的进度和交接。
 
-- **团队协作。** 内置项目、数据、模型、测试与运维五大专业子 Agent，从任务规划到最终交付的全链路流程。
-- **工作地图。** 精准索引项目、数据、算力及服务的分布状态。让助手掌握开发环境全貌，大幅降低重复配置与路径确认成本。
-- **数据引擎。** 集成数据整理、自动标注、图像识别、标注质检、检测与分割等能力，打通视觉数据处理流程。
-- **项目隔离。** 基于项目的工作，会建立独立工作区，拥有独立的仓库操作卡，数据表、训练环境、配置和实验记录等，过程可追溯。
-- **任务隔离。** 针对大规模数据处理等临时性需求，自动创建独立工单，详细记录数据流转与执行进度，与常规项目工作实现有效解耦。
-- **习惯学习。** 持续观察并积累用户的开发习惯与技术偏好，让助手逐渐理解你的工作方式，并在后续任务中主动适配。
+> 例如「先抽 12 张 LabelMe 样本转成 YOLO 检测框，输出到新目录，叠图检查后再决定是否批量转换。」
 
-当前的 Agent 版本支持：
-
-- `main`—— [Cursor](https://cursor.com) 版，当前默认。
-- `dsh` —— [DeepseekHarness](https://www.deepseek.com/en/harness/)版，拉取仓库后，切换分支 `git clone -b dsh`。
-
-其他 Agent 工具的使用者也可以先试着初始化试试看~
-
----
+处理数据时提供实际路径。训练与推理使用你指定的算法仓和算力环境。客户工单、工作地图和服务配置由各工作区独立维护。
 
 <a id="start"></a>
 
 ## 🚀 0 怎么开始
 
-### 0.1 怎么唤醒它
-
-用 Cursor **打开这个目录**，新开一条对话，说 **「请进行项目初始化」**
-
-DSH 版在 `dsh` 分支：用 DeepSeek Harness 打开同一目录，同样说「请进行项目初始化」。后面的步骤一样，路径里的 `.cursor/` 换成 `.dsh/`。
-
-Agent 会询问你以下相关事项
+### 0.1 初始化需要哪些信息
 
 | 问什么 | 举例 | 没给会怎样 |
 | --- | --- | --- |
@@ -102,7 +93,7 @@ Agent 会询问你以下相关事项
 
 ## 📁 1 仓库里有什么
 
-用 Cursor **打开本目录**（`AlgorithmAssistant/cursor`）。`REPO` 是工作区根。`.cursor/` 只负责调度；跑脚本、对服务、看装法都在 `engine/`。
+用 Cursor **打开本目录**（`Algorithm_Assistant/cursor`）。`REPO` 是工作区根。`.cursor/` 只负责调度；跑脚本、对服务、看装法都在 `engine/`。
 
 ```
 ./
@@ -263,11 +254,11 @@ flowchart TD
 
 | 层 | 数量 | 入口 |
 | --- | --- | --- |
-| 🎯 调度 | 6 | 数据引擎、开票、金字塔、识图、三槽训练、源码适配 |
+| 🎯 调度 | 7 | 数据引擎、开票、金字塔、识图、三槽训练、源码适配、跨助手更新 |
 | 📐 规范 | 10 | README、git 首页、脚本、skill、数据集合并、叶子闸门、项目合并、Agent-demo、QuickStart、git 仓库 |
 | 🔧 工具 | 4 | 改标签、装环境、弱标签、SSH |
 
-文件夹用下划线，YAML `name` 用连字符，例如 `agent-smart_image` 对应 name `agent-smart-image`。
+部分文件夹用下划线，YAML `name` 用连字符，例如 `agent-smart_image` 对应 name `agent-smart-image`。
 
 ---
 
@@ -292,3 +283,13 @@ flowchart TD
 ---
 
 祝大家工作顺利，天天开心~
+
+## 工作地图与公共更新
+
+| 目的 | 在当前工作区运行 |
+| --- | --- |
+| 查看本机已登记的环境 | `py -3 -m engine.workspace_map list` |
+| 检查当前助手的公共组件 | `py -3 ../shared/tools/sync.py check` |
+| 比较三端已登记组件 | `py -3 ../shared/tools/sync.py matrix` |
+
+以上命令只读。使用公共更新时保留同级的 `shared/`，比较三端还需保留三个助手目录。新克隆的仓库可能显示“未登记”，验收与回退方法见 [Shared 协作协议](../shared/PROTOCOL.md)。

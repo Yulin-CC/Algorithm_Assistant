@@ -1,15 +1,36 @@
-# 视觉算法助手 · Codex 版
+<div align="center">
 
-在 Codex 中打开本目录，直接描述任务。根目录 [AGENTS.md](AGENTS.md) 负责选择流程，[6 个综合技能和 20 个专项技能](.agents/skills/) 提供操作步骤。项目、数据、训练、测试和运维由当前会话按需承担，不依赖 Cursor 的房间、定时钩子或在线状态。
+# 🧭 视觉算法助手 · Codex
+
+**在 Codex 当前会话中按需调用项目技能，也可以用 Python 独立检查 YOLO 标签。**
+
+| 📁 工作区 | 📚 项目技能 | 🔄 公共更新 |
+| :---: | :---: | :---: |
+| `codex/` | **27** 项 | [agent-sync](.agents/skills/agent-sync/SKILL.md) |
+
+[项目首页](../README.md) · [Cursor](../cursor/README.md) · [DeepSeek Harness](../dsh/README.md) · [Codex](../codex/README.md) · [Shared](../shared/README.md)
+
+</div>
+
+**从这里开始**　默认分支 `main` 同时包含三个助手。首次下载后，用 Codex 打开 **`Algorithm_Assistant/codex/`**。已有仓库可直接选择该子目录，无需切换分支。
+
+```bash
+git clone https://github.com/Yulin-CC/Algorithm_Assistant.git
+cd Algorithm_Assistant/codex
+```
+
+在新会话中说「请进行项目初始化，只配置本机」。数据、算法仓和算力环境按需登记。下面的路径和命令均以 `codex/` 为工作区根目录。
+
+[AGENTS.md](AGENTS.md) 按任务选择 [6 个综合技能和 21 个专项技能](.agents/skills/)。
 
 ## 目录导航
 
-接续任务先看 `customer/`，查环境先看 [工作地图](workarea/README.md)。常用命令仍在根目录执行。
+接续任务先看 `customer/`，查环境先看 [工作地图](workarea/README.md)。
 
 | 目录 | 内容 |
 | --- | --- |
 | customer/ | 客户工单、需求、进度与预览 |
-| workarea/ | env-local/map.json 工作地图、runs/ 实验结果 |
+| workarea/ | env-local/map.json 本机地图、env-完整IP/ 远程地图、runs/ 实验结果 |
 | [docs/](docs/README.md) | 项目说明与维护记录 |
 | .tmp/ | 可丢弃的临时文件和测试目录 |
 | engine/ | tools/ 视觉工具、server/ 模型服务、buildenv/ 环境说明、requirements.txt 依赖 |
@@ -59,3 +80,13 @@ py -3 assistant.py audit $sample --classes 2
 ```
 
 转换时同时检查未知类别、跳过形状的计数和样例叠图。格式检查通过仍可能有漏标。
+
+## 工作地图与公共更新
+
+| 目的 | 在当前工作区运行 |
+| --- | --- |
+| 查看本机已登记的环境 | `py -3 assistant.py map list` |
+| 检查当前助手的公共组件 | `py -3 ../shared/tools/sync.py check` |
+| 比较三端已登记组件 | `py -3 ../shared/tools/sync.py matrix` |
+
+以上命令只读。使用公共更新时保留同级的 `shared/`，比较三端还需保留三个助手目录。新克隆的仓库可能显示“未登记”，验收与回退方法见 [Shared 协作协议](../shared/PROTOCOL.md)。
