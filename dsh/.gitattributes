@@ -21,3 +21,6 @@
 *.gz binary
 *.tgz binary
 *.zip binary
+
+engine/map_inventory.py -text
+engine/map_refresh.py -text
