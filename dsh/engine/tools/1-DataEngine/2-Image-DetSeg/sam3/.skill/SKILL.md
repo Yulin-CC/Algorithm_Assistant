@@ -37,14 +37,14 @@ disable-model-invocation: true
     不写正式 `jsons/`、`labels/`。sample 不写全量目录。`imagePath` 由脚本按 json 位置相对到原图。
   - **权重目录 `WEIGHTS_DIR`**：`tools/1-DataEngine/_weights/`。先问用户有无指定模型，**无指定**再按 [§0.2] 搜本机 / 请用户从百度云下载。
   - **任务**：`detect`（矩形）或 `segment`（多边形）。同一套 `sam3.pt` + 文本 `--prompt`。
-  - **环境**：Read `skills/tool-build-env/SKILL.md`。本叶：`NEED_TORCH=yes`，`PKGS=ultralytics`，临时 venv slug=`sam3`。有卡先 GPU torch 再装 ultralytics。Windows 控制台 `PYTHONUTF8=1`。
+  - **环境**：Read `.dsh/capabilities/infrastructure/build_env/CAPABILITY.md`。本叶：`NEED_TORCH=yes`，`PKGS=ultralytics`，临时 venv slug=`sam3`。有卡先 GPU torch 再装 ultralytics。Windows 控制台 `PYTHONUTF8=1`。
   - **不做**：不训练、不导出 trainer ckpt、不跑金字塔/基类互补、不在本叶调 VLM 滤框。不执行 `uv cache clean` / `pip uninstall`。
 
 ---
 
 ### 0.1 环境初始化（未通过不得跑）
 
-  按 `skills/tool-build-env/SKILL.md`：先看卡，uv 建 `$SamVenv`，有卡先装 GPU torch，再：
+  按 `.dsh/capabilities/infrastructure/build_env/CAPABILITY.md`：先看卡，uv 建 `$SamVenv`，有卡先装 GPU torch，再：
 
     ```bash
     uv pip install --python "$PY" ultralytics
@@ -69,8 +69,8 @@ disable-model-invocation: true
   - **有指定** → 检查文件可读。可用则作为 `--weights`（可拷一份进 `WEIGHTS_DIR` 留档，不覆盖已有同名）。不要再搜。
   - **无指定** → 再走下面 1 → 2。
 
-  默认网盘（`sam3.pt`）：[百度云](https://pan.baidu.com/s/1G7rFifymejbvUS9GchrGzQ?pwd=pmix)　提取码 **`pmix`**  
-  文档：[Ultralytics SAM 3](https://docs.ultralytics.com/models/sam-3/)  
+  默认网盘（`sam3.pt`）：[百度云](https://pan.baidu.com/s/1G7rFifymejbvUS9GchrGzQ?pwd=pmix)　提取码 **`pmix`**
+  文档：[Ultralytics SAM 3](https://docs.ultralytics.com/models/sam-3/)
   备选：[huggingface.co/facebook/sam3](https://huggingface.co/facebook/sam3)（须申请访问）
 
   `WEIGHTS_DIR`：`PKG_ROOT/../../_weights`（即 `tools/1-DataEngine/_weights`）。没有则建。
@@ -143,7 +143,7 @@ disable-model-invocation: true
   | --- | --- | --- |
   | 权重 | `../../_weights/` | `sam3.pt`（[百度云 pmix](https://pan.baidu.com/s/1G7rFifymejbvUS9GchrGzQ?pwd=pmix)） |
   | 入口 | `util/batch_prelabel_json.py` | `sample` / `run` |
-  | 金字塔 | `customer/image-260811-pyramidlabel/` | 不在本叶 |
-  | 基类互补 | `customer/image-260827-class-complement/` | 不在本叶 |
+  | 金字塔 | `customer/image-<date>-<slug>/` | 不在本叶 |
+  | 基类互补 | `customer/image-<date>-<slug>/` | 不在本叶 |
 
 ---

@@ -36,8 +36,8 @@
 1. 读 `engine/buildenv/<目录>/<仓名>.md`（如 `engine/buildenv/0-VLM/yoloe.md`）
 2. **先问用户想装到哪**。用户没指定就用蓝图里「装到」的默认路径
 3. 按 §1 把源码拿到位
-4. 按 §2 用 `.dsh/skills/standard-project-merge` 整理
-5. 按 §3 装环境（细节在 `.dsh/skills/tool-build-env`）
+4. 按 §2 用 `.dsh/capabilities/engineering/project_merge/CAPABILITY.md` 整理
+5. 按 §3 装环境（细节在 `.dsh/capabilities/infrastructure/build_env/CAPABILITY.md`）
 6. 按 §4 验证
 7. 装好后把**这台机器**的实际路径写进 `workarea/env-<主机>/projects.md`
 8. 收尾三件事见 [§6](#6-装完要做的三件事)

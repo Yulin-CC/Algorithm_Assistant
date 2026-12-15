@@ -33,14 +33,14 @@ disable-model-invocation: true
   - **落盘**（数据集，相对 `data_root`）：`model/` 是发给模型的图；`vis/` 是给人看的整图和表；`result/` 是 json。理解图像写 `draft/describe/result/jsons/{stem}.json`，两期拼图另存 `draft/describe/model/{stem}.jpg`。预标过滤写 `draft/overlay/`。`wrong` 和 `adjust` 的裁图另抄到 `draft/to_check/<类别>/wrong` 与 `adjust`。变化检测 `--masks` 另抄 `fit`。结果分析：变化检测不写 `draft/`，写 `repro/<版本>/analysis/`；目标框写 `draft/analysis/`。都不写正式 `labels/`，不改已有 LabelMe。旧路径 `draft/descriptions/` 仅作续跑读取。
   - **服务**：vLLM `server/config/vllm_server.json`。联通检查由 **总调度** 先做（`--skip-sam`）。本叶不再探测、**不下任何权重**。
   - **共享客户端**：`REPO/server/util/`（`vllm_client.py` / `common.py`）。
-  - **环境**：Read `skills/tool-build-env/SKILL.md`。本叶：`NEED_TORCH=no`，venv slug=`describe-qwen`，`PKGS=tqdm`（叠图质检另加 `opencv-python numpy`）。Windows 控制台 `PYTHONUTF8=1`。用户指定 conda `yulin` 时用该解释器，不另建 venv。
+  - **环境**：Read `.dsh/capabilities/infrastructure/build_env/CAPABILITY.md`。本叶：`NEED_TORCH=no`，venv slug=`describe-qwen`，`PKGS=tqdm`（叠图质检另加 `opencv-python numpy`）。Windows 控制台 `PYTHONUTF8=1`。用户指定 conda `example` 时用该解释器，不另建 venv。
   - **不做**：不分类、不出框、不分割、不写 `labels/`、不下载 Qwen 权重。不改写 `jsons-det-pre*` 或任何已有 LabelMe。调整只写 `draft/adjust/`。不执行 `uv cache clean`。不写 `agent-auto-demo`。不把 DetSeg 的 `--gate` 当本叶入口。
 
 ---
 
 ### 0.1 环境初始化（未通过不得跑）
 
-  按 `skills/tool-build-env/SKILL.md`：uv 建 `$DescVenv`（**不装 torch**），再：
+  按 `.dsh/capabilities/infrastructure/build_env/CAPABILITY.md`：uv 建 `$DescVenv`（**不装 torch**），再：
 
     ```bash
     uv pip install --python "$PY" tqdm

@@ -44,7 +44,7 @@ sam/
 
 ## 2 整理项目
 
-按 `skills/standard-project_merge` 走。本仓不是普通算法仓，没有 `0-Agent-demo`，整理时只做：
+按 `.dsh/capabilities/engineering/project_merge/CAPABILITY.md` 走。本仓不是普通算法仓，没有 `0-Agent-demo`，整理时只做：
 
 1. 确认 `0-QuickStart/` 三个脚本完整
 2. 散落文件归档到 `z-others/`

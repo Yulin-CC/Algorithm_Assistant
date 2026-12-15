@@ -37,15 +37,15 @@ disable-model-invocation: true
   - **服务**：WeVisOne-VL 在 `server/config/vllm_server.json`（name=`WeVisOne-VL`，**不是** default Qwen）。联通检查由 **总调度** 先做：detect `--service WeVisOne-VL --skip-sam`；segment `--service WeVisOne-VL`（测 SAM TCP）。本叶不再探测、**不下任何权重**。
   - **共享客户端**：`engine/server/util/wevisone_vl_client.py`。`segment` 调 `sam_client`（Triton SAM `decode_box`）。8083 chat 不出像素掩膜。
   - **任务**：`detect`（detection 提示，解析框写 rectangle）或 `segment`（同一套 detection 提示出框，再 Triton SAM 转 polygon）。
-  - **环境**：Read `skills/tool-build_env/SKILL.md`。本叶：`NEED_TORCH=no`，临时 venv slug=`detseg-wevisone`，`PKGS=tqdm opencv-python shapely numpy pillow tritonclient[grpc]`。Windows 控制台 `PYTHONUTF8=1`。
-  - **闸门**：`skills/standard-leaf_run`。
+  - **环境**：Read `.cursor/capabilities/infrastructure/build_env/CAPABILITY.md`。本叶：`NEED_TORCH=no`，临时 venv slug=`detseg-wevisone`，`PKGS=tqdm opencv-python shapely numpy pillow tritonclient[grpc]`。Windows 控制台 `PYTHONUTF8=1`。
+  - **闸门**：`.cursor/capabilities/infrastructure/leaf_run/CAPABILITY.md`。
   - **不做**：不质检不定档、不用 HQ-SAM、不训练、不跑金字塔、不下载权重。不执行 `uv cache clean` / `pip uninstall`。不要把本叶拷进客户票。不改 `groundingpi` / `yolo26` / `sam3` 叶。
 
 ---
 
 ### 0.1 环境初始化（未通过不得跑）
 
-  按 `skills/tool-build_env/SKILL.md`：uv 建 `$WeviDetVenv`（**不装 torch**），再：
+  按 `.cursor/capabilities/infrastructure/build_env/CAPABILITY.md`：uv 建 `$WeviDetVenv`（**不装 torch**），再：
 
     ```bash
     uv pip install --python "$PY" tqdm opencv-python shapely numpy pillow 'tritonclient[grpc]'

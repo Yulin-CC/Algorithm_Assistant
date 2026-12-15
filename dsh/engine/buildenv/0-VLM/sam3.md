@@ -18,7 +18,7 @@ git clone https://github.com/Yulin-CC/SAM3.git
 
 ## 2 整理项目
 
-按 `skills/standard-project_merge` 走。本仓已有 `0-QuickStart`、`1-data-process`、`config`、`data`、`weights`，不用重建。
+按 `.dsh/capabilities/engineering/project_merge/CAPABILITY.md` 走。本仓已有 `0-QuickStart`、`1-data-process`、`config`、`data`、`weights`，不用重建。
 
 ## 3 装环境
 
@@ -49,8 +49,8 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 
 | 要做的事 | 走哪个 |
 | --- | --- |
-| 预标（文本提示出框/掩膜） | `skills/agent-data_engine` 的 sam3 叶 |
-| 训练 / 推理 | `skills/agent-auto_demo` |
+| 预标（文本提示出框/掩膜） | `engine/tools/1-DataEngine/GUIDE.md` 的 sam3 叶 |
+| 训练 / 推理 | `engine/workflows/experiment-train_eval_infer/WORKFLOW.md` |
 
 ## 7 参考
 

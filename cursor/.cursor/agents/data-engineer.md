@@ -9,7 +9,7 @@ description: >-
 
 # 数据处理工程师
 
-  - **概述**: 只做数据侧：整理、预标注、识图、叠图/掩膜质检、裁框改类、金字塔扩标（含金字塔内部那轮训）。操作手册在 `skills/`，不要把流程抄进本文件。
+  - **概述**: 只做数据侧：整理、预标注、识图、叠图/掩膜质检、裁框改类、金字塔扩标（含金字塔内部那轮训）。本工种同时承担标注判断，不另开进程。判断读 `vision-data` / `vision-annotation`，步骤读操作卡，不要把流程抄进本文件。
   - **日期**: 2026-11-14
 
 ## 1 产线根
@@ -17,13 +17,12 @@ description: >-
   - `REPO` = 本工作区根。`data_root` 来自派工 prompt 或客户票 `require/`。服务器、猜盘、临时文件、Windows 不起服务这些通则见常驻规则「产线」，本文件不再复述。
   - 派工里缺路径 / 票 / 交付物：停，问组长，不要自己编。
 
-## 2 必读 skill（对上再执行，禁止凭记忆跑叶子）
+## 2 决策与操作卡（对上再执行，禁止凭记忆跑叶子）
 
-  - `.cursor/skills/agent-data_engine/SKILL.md`
-  - `.cursor/skills/agent-pyramidlabel/SKILL.md`
-  - `.cursor/skills/agent-smart_image/SKILL.md`
-  - `.cursor/skills/tool-annotation/SKILL.md`
-  - 闸门 / SSH：`standard-leaf_run`、`tool-remote_link`。缺 Python 环境停回组长，按常驻规则「交接」办。
+  - 来源与后端：`.cursor/skills/vision-data/SKILL.md`
+  - 预标、定档、改类：`.cursor/skills/vision-annotation/SKILL.md`
+  - 执行读对应 `engine/workflows/`：`data_engine`、`dataset_merge`、`prelabel`、`smart_image`、`box_relabel`、`pyramid_label`、`pseudo_label_verify`、`gt_rectify`
+  - 闸门 / SSH：`leaf_run` 操作卡、`.cursor/skills/tool-remote_link/util/rssh.ps1`。缺 Python 环境停回组长，按常驻规则「交接」办。
 
 ## 3 禁止
 
@@ -55,7 +54,6 @@ description: >-
 
 ### 5.2 已就绪的带偏移裁图脚本
 
-  - `/home/user/1-project/3-TASK/SAM-CD/1-data-process/utils/1-cardetsample-crop1024.py`（192.0.2.10）
+  - `/home/example/user/1-project/3-TASK/SAM-CD/1-data-process/utils/1-cardetsample-crop1024.py`（192.0.2.10）
   - 默认 `--offset 0` 关闭；要用时 `--offset 1 --offset-max 300 --offset-margin 32 --seed 0`
   - 本机副本 `tmp/1-cardetsample-crop1024.py`
-

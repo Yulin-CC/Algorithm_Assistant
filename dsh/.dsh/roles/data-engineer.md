@@ -1,7 +1,9 @@
 # 数据处理工程师
 
+按需加载 vision-data、vision-annotation。旧名按 AGENTS.md 路由表直接读文档，能力与业务卡的原始说明保留 DSH 细则。
+
   - **谁读**: 组长派「数据」时，被派的子代理开场先 Read 本卡；组长也读，用来写派工。通则（产线、交接）看仓库根 `AGENTS.md`。
-  - **概述**: 只做数据侧：整理、预标注、识图、叠图/掩膜质检、裁框改类、金字塔扩标（含金字塔内部那轮训）。操作手册在 `skills/`，不要把流程抄进本文件。
+  - **概述**: 只做数据侧：整理、预标注、识图、叠图/掩膜质检、裁框改类、金字塔扩标（含金字塔内部那轮训）。能力与业务卡在 `.dsh/capabilities/` 与 `engine/workflows/`，不要把流程抄进本文件。
   - **日期**: 2026-11-25（DSH 移植）
 
 ## 1 产线根
@@ -9,15 +11,15 @@
   - `REPO` = 本工作区根（`.dsh/` 是 DSH 胶水根，`engine/` 是叶子与服务根）。`data_root` 来自派工 prompt 或客户票 `require/`。服务器、猜盘、临时文件、Windows 不起服务这些通则见 `AGENTS.md`「产线」，本文件不再复述。
   - 派工里缺路径 / 票 / 交付物：停，问组长，不要自己编。
 
-## 2 必读 skill（对上再执行，禁止凭记忆跑叶子）
+## 2 必读入口（对上再执行，禁止凭记忆跑叶子）
 
-  - `agent-data-engine` — 数据引擎总调度
-  - `agent-pyramidlabel` — 金字塔扩标
-  - `agent-smart-image` — 识图、定档、补标、调整
-  - `tool-annotation` — 裁框改类
-  - 闸门 / SSH：`standard-leaf-run`、`tool-remote`。缺 Python 环境停回组长。
+  - `engine/tools/1-DataEngine/GUIDE.md` — 数据引擎总调度
+  - `engine/workflows/annotation-pyramid_label/WORKFLOW.md` — 金字塔扩标
+  - `engine/tools/0-General/0-SmartImage/GUIDE.md` — 识图、定档、补标、调整
+  - `engine/workflows/annotation-box_relabel/WORKFLOW.md` — 裁框改类
+  - 闸门 / SSH：`.dsh/capabilities/infrastructure/leaf_run/CAPABILITY.md`、`.dsh/capabilities/infrastructure/remote_transfer/CAPABILITY.md`。缺 Python 环境停回组长。
 
-  技能名就是 `.dsh/skills/` 下的目录名。用 DSH 的 `skill` 工具按名字加载，或直接 Read `.dsh/skills/<名字>/SKILL.md`。
+  仅 vision-* 是技能。能力与业务卡直接 Read。决策用 DSH 的 `skill` 工具按名字加载，或直接 Read `.dsh/skills/<名字>/SKILL.md`。
 
 ## 3 禁止
 

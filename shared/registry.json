@@ -1,1 +1,114 @@
-{"workspace-map":{"kind":"code","files":["engine/map_inventory.py","engine/map_refresh.py"]}}
+{
+  "workspace-map": {
+    "kind": "code",
+    "files": [
+      "engine/map_inventory.py",
+      "engine/map_refresh.py"
+    ]
+  },
+  "standards": {
+    "kind": "code",
+    "files": [
+      "standards/README.md",
+      "standards/assistant/skill.md",
+      "standards/assistant/ticket.md",
+      "standards/assistant/tool.md",
+      "standards/assistant/workflow.md",
+      "standards/dataset/change-detection.md",
+      "standards/dataset/general.md",
+      "standards/dataset/yolo.md",
+      "standards/dataset/yoloe-val.md",
+      "standards/dataset/yoloe.md",
+      "standards/documentation/readme-git.md",
+      "standards/documentation/readme.md",
+      "standards/project/agent-demo.md",
+      "standards/project/experiments.md",
+      "standards/project/git.md",
+      "standards/project/quickstart.md",
+      "standards/project/structure.md",
+      "standards/python/script.md"
+    ]
+  },
+  "workflow-cards": {
+    "kind": "code",
+    "files": [
+      "engine/workflows/README.md",
+      "engine/workflows/assistant_sync/WORKFLOW.md",
+      "engine/workflows/box_relabel/WORKFLOW.md",
+      "engine/workflows/build_env/WORKFLOW.md",
+      "engine/workflows/customer_task/WORKFLOW.md",
+      "engine/workflows/data_engine/WORKFLOW.md",
+      "engine/workflows/dataset_merge/WORKFLOW.md",
+      "engine/workflows/evaluate/WORKFLOW.md",
+      "engine/workflows/git_repository/WORKFLOW.md",
+      "engine/workflows/gt_rectify/WORKFLOW.md",
+      "engine/workflows/leaf_run/WORKFLOW.md",
+      "engine/workflows/prelabel/WORKFLOW.md",
+      "engine/workflows/project_merge/WORKFLOW.md",
+      "engine/workflows/pseudo_label_verify/WORKFLOW.md",
+      "engine/workflows/pyramid_label/WORKFLOW.md",
+      "engine/workflows/quickstart/WORKFLOW.md",
+      "engine/workflows/remote_transfer/WORKFLOW.md",
+      "engine/workflows/setup_demo/WORKFLOW.md",
+      "engine/workflows/smart_image/WORKFLOW.md",
+      "engine/workflows/source_adapt/WORKFLOW.md",
+      "engine/workflows/train/WORKFLOW.md",
+      "engine/workflows/train_eval_infer/WORKFLOW.md",
+      "engine/workflows/workspace/WORKFLOW.md"
+    ]
+  },
+  "pseudo-selector": {
+    "kind": "code",
+    "files": [
+      "engine/tools/1-DataEngine/0-Data-Organize/util/select_pseudo.py"
+    ]
+  },
+  "assistant-architecture": {
+    "kind": "feature",
+    "files": []
+  },
+  "business-workflows": {
+    "kind": "code",
+    "files": [
+      "engine/tools/0-General/0-SmartImage/GUIDE.md",
+      "engine/tools/1-DataEngine/GUIDE.md",
+      "engine/workflows/1-Dataset/dataset_merge/DETAILS.md",
+      "engine/workflows/1-Dataset/dataset_merge/WORKFLOW.md",
+      "engine/workflows/2-Annotation/box_relabel/DETAILS.md",
+      "engine/workflows/2-Annotation/box_relabel/WORKFLOW.md",
+      "engine/workflows/2-Annotation/gt_rectify/DETAILS.md",
+      "engine/workflows/2-Annotation/gt_rectify/WORKFLOW.md",
+      "engine/workflows/2-Annotation/prelabel/WORKFLOW.md",
+      "engine/workflows/2-Annotation/pseudo_label_verify/WORKFLOW.md",
+      "engine/workflows/2-Annotation/pyramid_label/DETAILS.md",
+      "engine/workflows/2-Annotation/pyramid_label/WORKFLOW.md",
+      "engine/workflows/3-Experiment/evaluate/WORKFLOW.md",
+      "engine/workflows/3-Experiment/train/WORKFLOW.md",
+      "engine/workflows/3-Experiment/train_eval_infer/DETAILS.md",
+      "engine/workflows/3-Experiment/train_eval_infer/WORKFLOW.md",
+      "engine/workflows/README.md"
+    ]
+  },
+  "flat-workflows": {
+    "kind": "code",
+    "files": [
+      "engine/tools/0-General/0-SmartImage/GUIDE.md",
+      "engine/tools/1-DataEngine/GUIDE.md",
+      "engine/workflows/README.md",
+      "engine/workflows/annotation-box_relabel/DETAILS.md",
+      "engine/workflows/annotation-box_relabel/WORKFLOW.md",
+      "engine/workflows/annotation-gt_rectify/DETAILS.md",
+      "engine/workflows/annotation-gt_rectify/WORKFLOW.md",
+      "engine/workflows/annotation-prelabel/WORKFLOW.md",
+      "engine/workflows/annotation-pseudo_label_verify/WORKFLOW.md",
+      "engine/workflows/annotation-pyramid_label/DETAILS.md",
+      "engine/workflows/annotation-pyramid_label/WORKFLOW.md",
+      "engine/workflows/dataset-merge/DETAILS.md",
+      "engine/workflows/dataset-merge/WORKFLOW.md",
+      "engine/workflows/experiment-evaluate/WORKFLOW.md",
+      "engine/workflows/experiment-train/WORKFLOW.md",
+      "engine/workflows/experiment-train_eval_infer/DETAILS.md",
+      "engine/workflows/experiment-train_eval_infer/WORKFLOW.md"
+    ]
+  }
+}

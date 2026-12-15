@@ -1,0 +1,10 @@
+{
+  "component": "pseudo-selector",
+  "version": "1.0.0",
+  "kind": "code",
+  "source": "codex",
+  "files": {
+    "engine/tools/1-DataEngine/0-Data-Organize/util/select_pseudo.py": "40f8c52fa13bcc8d3c350c015b9f9b4cf0710687e68d94dd2e8b03378c85c7a8"
+  },
+  "notes": "782259047921c089bfa59f9cfa3953601d882250ce649215ce9cbb6a8d8d2d54"
+}

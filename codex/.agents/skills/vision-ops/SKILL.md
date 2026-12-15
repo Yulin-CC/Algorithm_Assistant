@@ -1,12 +1,13 @@
 ---
 name: vision-ops
-description: 用户说项目初始化、登记数据根、配置服务、搭环境或检查服务状态时使用。
+description: 判断工作地图、环境依赖、服务就绪程度和跨机传输需求。
 ---
 
-# 环境与工作地图
+# 环境与服务选择
 
-1. 在助手根执行 `py -3 assistant.py init`。先看 workarea/README.md，按环境读取 env-*/map.json。本机使用 env-local，服务器使用 env-<完整 IP 地址>，远程历史索引仅供定位。修改后执行 py -3 assistant.py map render。首次初始化一次询问缺少的数据根、算法仓根、可选文档根、是否需要远程环境。允许只配本机或跳过空项。
-2. 仅检查用户指定范围，根目录下只列到数据集或仓库一级。保留已有键和偏好，路径用绝对路径，按主机区分。把可访问、缺失、未检查分别汇报。只把已确认位置写入地图。
-3. 需要模型服务时先看 engine/server/README.md，按指定服务配置。没有地址就保留离线能力。仅对明确指定的服务做连通性验证，区分端口可用、模型加载和样例推理成功。
-4. 搭环境时先找目标仓依赖锁和 engine/buildenv/ 下对应说明，隔离环境，记录解释器、版本、设备、复现命令和验证结果。未要求部署时不启动服务。
-5. 刷新地图用 py -3 assistant.py map refresh local 或把 local 换成已授权的目标 IP。只对登记范围做只读核对。
+| 判断依据 | 参考 |
+|---|---|
+| 已知绝对路径直接使用。只有缺少定位信息或需要登记时才查对应主机地图 | [环境定位](../../capabilities/infrastructure/workspace/CAPABILITY.md) |
+| 端口可达、模型已加载和样例推理通过分开报告。仅核验状态时不部署服务 | [服务核验](../../capabilities/infrastructure/workspace/CAPABILITY.md) |
+| 解释器与依赖满足要求则复用。依赖冲突时按目标锁文件隔离，纯文件操作无需 GPU | [环境搭建](../../capabilities/infrastructure/build_env/CAPABILITY.md) |
+| 数据与目标算力不在同机时先核实是否有可复用副本，确需传输再检查空间、授权与校验方式 | [跨机传输](../../capabilities/infrastructure/remote_transfer/CAPABILITY.md) |

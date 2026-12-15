@@ -20,7 +20,7 @@ cd <项目根>/0-VLM/15-LocateAnything
 
 ## 2 整理项目
 
-按 `skills/standard-project_merge` 走。本仓已有 `0-QuickStart`、`config`、`testdir`、`utils`、`weights`，不用重建。
+按 `.cursor/capabilities/engineering/project_merge/CAPABILITY.md` 走。本仓已有 `0-QuickStart`、`config`、`testdir`、`utils`、`weights`，不用重建。
 
 ## 3 装环境
 

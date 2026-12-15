@@ -20,7 +20,7 @@ disable-model-invocation: true
   - **触发**：识图、描述图像、图像理解、误检过滤、叠图质检、漏检、补标、标签调整；WeVisOne OCR / 点 / 指代；由 `agent-smart-image` 指定本包。
   - **本包根目录**：`.skill/` 的上一级（`0-SmartImage/`）。叶的 `PKG_ROOT` 是各模型目录（`.skill` 的上一级）。
   - **默认模型**：`qwen`。空 `--base_url` / `--model` 仍读 `vllm_server.json` 的 default（Qwen）。补标默认 `--locate gpi`。点名 WeVisOne 时读 **WeVisOne-VL**，不是 default。
-  - **闸门**：`skills/standard-leaf-run`。先 Read 本文件再进对应叶 `.skill`。
+  - **闸门**：`.dsh/capabilities/infrastructure/leaf_run/CAPABILITY.md`。先 Read 本文件再进对应叶 `.skill`。
   - **不做**：不改 yolo26 / sam3 / groundingpi 叶。不定档改走 WeVisOne。不把类别整图预标放进 `wevisone/`（那是数据引擎）。不实现视觉提示。
 
 ---

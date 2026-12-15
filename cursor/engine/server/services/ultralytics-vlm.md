@@ -41,7 +41,7 @@ py -3 tools/1-DataEngine/2-Image-DetSeg/groundingpi/util/detect_segment.py image
   --image C:\path\a.jpg --classes car --task detect --locate ultra
 ```
 
-不要把 API key 写进 `server/config/*.json` 或提交 git。与 `skills/standard-git_repo` 一致：**.env 进忽略列表，模板用 `.env.example`**。
+不要把 API key 写进 `server/config/*.json` 或提交 git。与 `.cursor/capabilities/engineering/git_repository/CAPABILITY.md` 一致：**.env 进忽略列表，模板用 `.env.example`**。
 
 ### 推荐放哪（本机可改、不进库）
 

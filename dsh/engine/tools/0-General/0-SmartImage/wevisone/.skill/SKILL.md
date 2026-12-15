@@ -36,15 +36,15 @@ disable-model-invocation: true
     `<task>` = `ocr` | `ocr_grounding` | `point` | `count_box` | `count_point` | `referring`。不写正式 `labels/`、`jsons/`、`jsons-det-pre`、`jsons-seg-pre`。
   - **服务**：WeVisOne-VL 在 `server/config/vllm_server.json`（name=`WeVisOne-VL`，**不是** default Qwen）。联通检查由 **总调度** 先做：OCR/点/指代框 `--service WeVisOne-VL --skip-sam`；指代 `--shape mask` 另测 SAM TCP（去掉 `--skip-sam`）。本叶不再探测、**不下任何权重**。
   - **共享客户端**：`REPO/server/util/wevisone_vl_client.py`（`skip_special_tokens=false`）。`--shape mask` 调 `sam_client`。
-  - **环境**：Read `skills/tool-build-env/SKILL.md`。本叶：`NEED_TORCH=no`，venv slug=`smartimage-wevisone`，`PKGS=tqdm pillow opencv-python shapely numpy tritonclient[grpc]`。Windows 控制台 `PYTHONUTF8=1`。
-  - **闸门**：`skills/standard-leaf-run`。
+  - **环境**：Read `.dsh/capabilities/infrastructure/build_env/CAPABILITY.md`。本叶：`NEED_TORCH=no`，venv slug=`smartimage-wevisone`，`PKGS=tqdm pillow opencv-python shapely numpy tritonclient[grpc]`。Windows 控制台 `PYTHONUTF8=1`。
+  - **闸门**：`.dsh/capabilities/infrastructure/leaf_run/CAPABILITY.md`。
   - **不做**：不实现 `visual_prompt`；不定档、不改原标注；不把类别整图检测/分割预标放进本叶（那是 `2-Image-DetSeg/wevisone`）；不改 `qwen/` 叶。
 
 ---
 
 ### 0.1 环境初始化（未通过不得跑）
 
-  按 `skills/tool-build-env/SKILL.md`：uv 建 `$WeviVisVenv`（**不装 torch**），再：
+  按 `.dsh/capabilities/infrastructure/build_env/CAPABILITY.md`：uv 建 `$WeviVisVenv`（**不装 torch**），再：
 
     ```bash
     uv pip install --python "$PY" tqdm pillow opencv-python shapely numpy 'tritonclient[grpc]'

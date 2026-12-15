@@ -4,7 +4,7 @@
 
 - 平台：DeepSeek Harness（下称 DSH）。Cursor 版的规则在隔壁 `AlgorithmAssistant/cursor/.cursor/rules/`，两边不共用文件。
 - 产线根 `REPO` = **本工作区根**。**不是**用户家目录 `~/.dsh/`，也不是 `.dsh/`。
-- 分工：`.dsh/` 只放 DSH 胶水（`skills/`、`roles/`、`team/`、`onboarding.md`）；`engine/` 放 `tools/`、`server/`、`buildenv/`；工单在根上 `customer/`。
+- 分工：`.dsh/` 放 DSH 胶水、基础能力与规范（`skills/`、`roles/`、`capabilities/`、`standards/`、`team/`、`onboarding.md`）；`engine/` 放业务卡、叶子、服务与蓝图（`workflows/`、`tools/`、`server/`、`buildenv/`）；工单在根上 `customer/`。
 - 脚本里的 `_REPO` 指 `engine/`（脚本从自身位置溯四层得到），叶子 `.skill` 里写的 `REPO` 也是这个意思，和这里说的 `REPO` 不是一回事。改目录只改文档，别改脚本的层数。
 - 移植对照：[docs/MIGRATION.md](docs/MIGRATION.md)。本文件只写「现在怎么做」。
 
@@ -23,30 +23,25 @@
 本节对组长和五名工程师都算。
 
 - **路径**：`data_root`、算法仓、票、槽必须来自用户或派工 prompt。**禁止猜盘**，不沿用别的机器上没确认的地址。
-- **临时文件**：只写仓库根 `.tmp/`。不写 `.dsh/_tmp/`，也不写到 `.tmp/` 以外的地方。根目录只允许 `workarea/`（工作地图）、`engine/`（叶子、服务、蓝图）、`customer/`（客户票）、`docs/`（文档）、`.tmp/`（临时文件）。
+- **临时文件**：只写仓库根 `.tmp/`。不写 `.dsh/_tmp/`，也不写到 `.tmp/` 以外的地方。根目录只允许 `.dsh/`（角色、决策、能力与规范快照）、`workarea/`（工作地图）、`engine/`（业务卡、叶子、服务、蓝图）、`customer/`（客户票）、`docs/`（文档）、`.tmp/`（临时文件）。
 - **本机是 Windows**：不起 vLLM、SAM、训练服务；这些都在服务器上跑。要操作或切换服务器先 Read `workarea/link.md`；没填主机或目录就问。
 - **位置分四处**：`engine/buildenv/` 是从零搭一个算法仓的蓝图；`workarea/` 是这台机器上东西在哪、怎么起；`engine/server/` 是服务端口、模型名、客户端、台账；`engine/server/config/*.json` 是程序读的地址。
 - **装服务/仓库**：用户说「搭一下某个仓」时先读 `engine/buildenv/<仓名>.md`，照蓝图走：先问装到哪 → 拿源码 → `standard-project-merge` 整理 → 装环境 → 验证。装好把实际路径写进 `workarea/env-<主机>/projects.md`。
 - **进度**：有客户票时只写该票 `todo.md`，不要在数据集 `draft/` 再写一份。
 - **坏文件**：读不出的图、坏标签只建议移到同数据根下的缓存目录（如 `_cache_bad/`），**不直接删**，清单写进票 `todo.md`。
-- **红线**：未经同意不动 `Y:\算法样本库\`；git 推远程要用户开口才做。
+- **红线**：未经同意不动 `Y:\sample-library\`；git 推远程要用户开口才做。
 
 ### 干净仓
 
 对外发布的干净仓只放服务器，本机不建：
 
-两个版本各一个仓，同一个远程、两条分支：
-
-| 版 | 位置 | 远程与分支 |
-| --- | --- | --- |
-| Cursor | `/home/user/1-project/z-OTHERS/Algorithm_Assistant`（`user@192.0.2.10`，有 `.git`） | `github.com/Yulin-CC/Algorithm_Assistant`，`main` |
-| DSH | `/home/user/1-project/z-OTHERS/Algorithm_Assistant_dsh`（同一台，有 `.git`；服务器路径未变） | 同一个仓，`dsh` 分支 |
+三端共用工作地图中 z-OTHERS/AlgorithmAssistant 发布仓，目标为 Yulin-CC/Algorithm_Assistant 的 main 分支。
 
 口径：不带主机、票、机器路径、服务台账；`.gitignore` 排除 `.tmp/`、`__pycache__/`、`customer/`、`team/online.json`、`team/room.md`、`team/HANDOFF-*`。
 
-更新流程：先把改动同步到对应版本的仓，`git status` 干净再提交：Cursor 版推 `main`，DSH 版推 `dsh`。**不要在本机新建干净仓副本**，也不要把本机路径写进服务器仓的文件。
+更新流程见 shared/RELEASE.md。先在独立候选副本核对并测试，授权后统一快进发布。**不要在本机新建干净仓副本**，也不要把本机路径写进服务器仓的文件。
 
-> 服务器上跑的还是 Cursor 版（`/home/user/.cursor`）。DSH 版目前只在本机；要上服务器先按 `docs/MIGRATION.md` §4 迁一次，再改 `workarea/link.md` 的对应行。
+> 服务器上跑的还是 Cursor 版（`/home/example/user/.cursor`）。DSH 版目前只在本机；要上服务器先按 `docs/MIGRATION.md` §4 迁一次，再改 `workarea/link.md` 的对应行。
 
 ---
 
@@ -58,7 +53,7 @@
 - **其它对话不跑初始化**，也不顺手重扫盘。
 - 用户改了 `workarea/link.md` 的启动脚本或权重目录，同步 `workarea/env-*/`；改了服务地址，写回 `engine/server/config/vllm_server.json` 和 `sam.json`，再干活。
 - 项目地图只到仓库一层；数据地图按 onboarding 的「到数据集」档。
-- `link.md` 里还没确认的主机，不把技能表里的 Server ID 当成用户已经点头。
+- `link.md` 里还没确认的主机，不把旧记录里的 Server ID 当成用户已经点头。
 
 ---
 
@@ -98,7 +93,7 @@
 
 算法仓上的数据 / 训练 / 测试（YOLOE 同此）：组长派运维核对仓内 `0-Agent-demo`。
 
-- 有则按 `.dsh/skills/standard-project-agentdemo/SKILL.md` 确认；没有则按该技能新建槽、票和 `0-Agent-demo/SKILL.md`，**不开训**。
+- 有则按 `.dsh/capabilities/engineering/setup_demo/CAPABILITY.md` 确认；没有则按该技能新建槽、票和 `0-Agent-demo/SKILL.md`，**不开训**。
 - 运维 Read 仓库根 `README.md` 和该 `SKILL.md`：环境、数据格式、脚本对照、训练注意事项、评估和推理、何时停。没核实的节不编，交回组长问用户。
 - 没有算法仓的纯数据活跳过这一步，`data_root` 仍须用户给。
 
@@ -218,4 +213,44 @@
 
 ## 跨助手更新
 
-用户要求检查、发布、适配或回退三方公共功能时，读取 `.dsh/skills/agent-sync/SKILL.md`。普通任务无需公共目录。
+用户要求检查、发布、适配或回退三方公共功能时，读取 `.dsh/capabilities/management/assistant_sync/CAPABILITY.md`。普通任务无需公共目录。
+
+
+## DSH 任务路由
+
+组长派工时把决策名、所需卡片和本地约束写进自包含 prompt。工程师先读角色卡。只有 vision-* 交给 skill 加载，旧名按表直接 Read，路径相对工作区。仅查规范时只读 [本地快照](.dsh/standards/README.md)，如 YOLOE 验证集只查 .dsh/standards/dataset/yoloe-val.md。新 Python 用 Yullin 文件头，旧脚本保留原头。建槽不开训。业务执行见[业务卡索引](engine/workflows/README.md)，同目录有 DETAILS.md 时一并读；基础能力在 `.dsh/capabilities/<分类>/<名称>/CAPABILITY.md`。节点参数以本地叶包为准。日常任务离线可查，公共升级才访问 shared。
+
+| 意图 | 技能 | 入口 |
+|---|---|---|
+| 初始化、工作地图、服务与环境 | vision-ops | [决策](.dsh/skills/vision-ops/SKILL.md) |
+| 客户任务、项目整理、交接、实验槽 | vision-project | [决策](.dsh/skills/vision-project/SKILL.md) |
+| 转换、划分、合并、数据质检 | vision-data | [决策](.dsh/skills/vision-data/SKILL.md) |
+| 预标注、看图、标注分级、修订 | vision-annotation | [决策](.dsh/skills/vision-annotation/SKILL.md) |
+| 训练、复现、恢复实验 | vision-train | [决策](.dsh/skills/vision-train/SKILL.md) |
+| 验证、推理、误漏检分析 | vision-eval | [决策](.dsh/skills/vision-eval/SKILL.md) |
+
+| 意图 | DSH 旧名 | Cursor 旧名 | 直接入口 |
+|---|---|---|---|
+| 只判断已有 pseudo 框类别 | — | — | [审核](engine/workflows/annotation-pseudo_label_verify/WORKFLOW.md) |
+| 运行已有三槽 Demo，串联训练、评测和推理 | agent-auto-demo | agent-auto_demo | [操作卡](engine/workflows/experiment-train_eval_infer/WORKFLOW.md) |
+| 创建客户工单、整理需求或恢复项目票 | agent-customer-task | agent-customer_task | [操作卡](.dsh/capabilities/management/customer_task/CAPABILITY.md) |
+| 为 DataEngine 作业选择整理、分类、检测或分割后端 | agent-data-engine | agent-data_engine | [操作卡](engine/tools/1-DataEngine/GUIDE.md) |
+| 金字塔迭代标注、分轮抽样和人审续跑 | agent-pyramidlabel | agent-pyramidlabel | [操作卡](engine/workflows/annotation-pyramid_label/WORKFLOW.md) |
+| 用 SmartImage 做图片描述、目标定位、标注分级和漏标分析 | agent-smart-image | agent-smart_image | [操作卡](engine/tools/0-General/0-SmartImage/GUIDE.md) |
+| 把指定上游功能移植到目标算法仓 | agent-source-adapt | agent-source_adapt | [操作卡](.dsh/capabilities/engineering/source_adapt/CAPABILITY.md) |
+| 编写仓内工具、模块或算法的操作 README | standard-create-readme | standard-create_readme | [规范](.dsh/standards/documentation/readme.md) |
+| 编写面向 Git 仓库首页的项目介绍 | standard-create-readme-git | standard-create_readme_git | [规范](.dsh/standards/documentation/readme-git.md) |
+| 编写团队 Python 工具或批处理脚本 | standard-create-script | standard-create_script | [规范](.dsh/standards/python/script.md) |
+| 新增流水线、迁移编排或从工单归档操作卡 | standard-create-workflow | — | [规范](.dsh/standards/assistant/workflow.md) |
+| 新增、迁移或维护本仓 DSH 项目技能 | standard-create-skills | standard-create_skills | [规范](.dsh/standards/assistant/skill.md) |
+| 合并多源数据或规范化 YOLO、YOLOE、变化检测数据集 | standard-dataset-merge | standard-dataset_merge | [规范](.dsh/standards/dataset/general.md) · [操作卡](engine/workflows/dataset-merge/WORKFLOW.md) |
+| 初始化 Git、建立基线、管理双仓、提交推送或回退 | standard-git-repo | standard-git_repo | [规范](.dsh/standards/project/git.md) · [操作卡](.dsh/capabilities/engineering/git_repository/CAPABILITY.md) |
+| 独立试跑 engine/tools 工具、验证批处理和断点续跑 | standard-leaf-run | standard-leaf_run | [规范](.dsh/standards/assistant/tool.md) · [操作卡](.dsh/capabilities/infrastructure/leaf_run/CAPABILITY.md) |
+| 新建或修复 0-Agent-demo 三槽工作区 | standard-project-agentdemo | standard-project_agentdemo | [规范](.dsh/standards/project/agent-demo.md) · [操作卡](.dsh/capabilities/engineering/setup_demo/CAPABILITY.md) |
+| 将上游算法仓整理为团队布局并归档根目录资料 | standard-project-merge | standard-project_merge | [规范](.dsh/standards/project/structure.md) · [操作卡](.dsh/capabilities/engineering/project_merge/CAPABILITY.md) |
+| 生成 0-QuickStart 训练、预测和评测启动脚本 | standard-quickstart | standard-quickstart | [规范](.dsh/standards/project/quickstart.md) · [操作卡](.dsh/capabilities/engineering/quickstart/CAPABILITY.md) |
+| 裁框到类别目录，人工移动后回写 LabelMe 或 YOLO 类别 | tool-annotation | tool-annotation | [规范](.dsh/standards/assistant/tool.md) · [操作卡](engine/workflows/annotation-box_relabel/WORKFLOW.md) |
+| 按目标仓依赖搭建隔离 Python 环境并验证 GPU 或 CPU | tool-build-env | tool-build_env | [操作卡](.dsh/capabilities/infrastructure/build_env/CAPABILITY.md) |
+| 按模型误检复核漏标并生成 _m 弱标签 | tool-gt-rectify | tool-gt_rectify | [操作卡](engine/workflows/annotation-gt_rectify/WORKFLOW.md) |
+| 在指定 Windows 与 Linux 环境间通过 SSH 传输和验收数据 | tool-remote | tool-remote_link | [操作卡](.dsh/capabilities/infrastructure/remote_transfer/CAPABILITY.md) |
+| 跨助手检查、适配、发布或回退公共功能 | agent-sync | agent-sync | [操作卡](.dsh/capabilities/management/assistant_sync/CAPABILITY.md) |

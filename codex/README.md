@@ -4,11 +4,11 @@
 
 **在 Codex 当前会话中按需调用项目技能，也可以用 Python 独立检查 YOLO 标签。**
 
-| 📁 工作区 | 📚 项目技能 | 🔄 公共更新 |
+| 📁 工作区 | 📚 决策入口 | 🔄 公共更新 |
 | :---: | :---: | :---: |
-| `codex/` | **27** 项 | [agent-sync](.agents/skills/agent-sync/SKILL.md) |
+| `codex/` | **6** 项 | [agent-sync](.agents/capabilities/management/assistant_sync/CAPABILITY.md) |
 
-[项目首页](../README.md) · [Cursor](../cursor/README.md) · [DeepSeek Harness](../dsh/README.md) · [Codex](../codex/README.md) · [Shared](../shared/README.md)
+[项目首页](../README.md) · [Cursor](../cursor/README.md) · [DeepSeek Harness](../dsh/README.md) · [Codex](README.md) · [Shared](../shared/README.md)
 
 </div>
 
@@ -21,7 +21,7 @@ cd Algorithm_Assistant/codex
 
 在新会话中说「请进行项目初始化，只配置本机」。数据、算法仓和算力环境按需登记。下面的路径和命令均以 `codex/` 为工作区根目录。
 
-[AGENTS.md](AGENTS.md) 按任务选择 [6 个综合技能和 21 个专项技能](.agents/skills/)。
+[AGENTS.md](AGENTS.md) 按任务选择 [母智能体和六个专业角色](.agents/README.md)，按需选择决策技能或直接查阅[工程规范](.agents/standards/README.md)、[基础能力](.agents/capabilities/README.md)和[业务操作卡](engine/workflows/README.md)。
 
 ## 目录导航
 
@@ -31,10 +31,10 @@ cd Algorithm_Assistant/codex
 | --- | --- |
 | customer/ | 客户工单、需求、进度与预览 |
 | workarea/ | env-local/map.json 本机地图、env-完整IP/ 远程地图、runs/ 实验结果 |
-| [docs/](docs/README.md) | 项目说明与维护记录 |
 | .tmp/ | 可丢弃的临时文件和测试目录 |
-| engine/ | tools/ 视觉工具、server/ 模型服务、buildenv/ 环境说明、requirements.txt 依赖 |
-| .agents/ | Codex 项目技能 |
+| engine/ | [workflows/ 流水线索引](engine/workflows/README.md)、tools/ 视觉工具、server/ 模型服务、buildenv/ 环境说明、requirements.txt 依赖 |
+| [.agents/](.agents/README.md) | 角色、决策与旧名选路 |
+| [.agents/standards/](.agents/standards/README.md) | 个人工程规范与完整模板 |
 | tests/ | 离线回归测试 |
 
 ## 第一次使用
@@ -65,7 +65,7 @@ py -3 -m unittest discover -s tests -v
 ## 工具和环境
 
 - [环境准备](engine/buildenv/README.md)涵盖转换、看图和模型依赖。工具按需安装。
-- [数据工具](engine/tools/1-DataEngine/)包含格式转换、划分、分类、检测和分割。[看图工具](engine/tools/0-General/0-SmartImage/)包含描述、分级、叠图和漏标检查。部分工具默认会写入数据集，先在副本上验证并显式指定输出。
+- [数据工具](engine/tools/1-DataEngine)包含格式转换、划分、分类、检测和分割。[看图工具](engine/tools/0-General/0-SmartImage)包含描述、分级、叠图和漏标检查。部分工具默认会写入数据集，先在副本上验证并显式指定输出。
 - [服务配置](engine/server/README.md)按需启用。训练和评测使用目标算法仓已有入口，不附带模型、训练数据或算力。
 - 私有地图、服务配置、工单、临时文件和运行结果已加入 .gitignore。本机配置与历史工单独立维护。
 
@@ -81,12 +81,21 @@ py -3 assistant.py audit $sample --classes 2
 
 转换时同时检查未知类别、跳过形状的计数和样例叠图。格式检查通过仍可能有漏标。
 
-## 工作地图与公共更新
+## 维护与公共更新
+
+本地 .agents/standards/ 是工程规范快照，engine/workflows/ 是操作卡。日常运行不依赖 shared。公共规范在 shared/standards/ 维护，按已发布版本更新本地副本。用 `py -3 -m unittest discover -s tests` 检查路由与工具。实际依赖缺口见[操作卡维护清单](engine/workflows/README.md)。
+
+工单使用 customer/，临时文件放 .tmp/。旧 workarea/customer/ 的票不会自动迁移。
 
 | 目的 | 在当前工作区运行 |
 | --- | --- |
 | 查看本机已登记的环境 | `py -3 assistant.py map list` |
 | 检查当前助手的公共组件 | `py -3 ../shared/tools/sync.py check` |
+| 查看规范快照与最新版本的差异 | `py -3 ../shared/tools/sync.py diff standards` |
 | 比较三端已登记组件 | `py -3 ../shared/tools/sync.py matrix` |
 
 以上命令只读。使用公共更新时保留同级的 `shared/`，比较三端还需保留三个助手目录。新克隆的仓库可能显示“未登记”，验收与回退方法见 [Shared 协作协议](../shared/PROTOCOL.md)。
+
+## 数据工程
+
+[整理多源数据](engine/workflows/organize-merge/WORKFLOW.md) · [按类别审核伪框](engine/workflows/clean-class/WORKFLOW.md)。首次使用先安装 engine/requirements.txt 中的 PyYAML、Pillow。审核需指定服务并确认发送范围，导出只写新副本。

@@ -1,5 +1,7 @@
 # 测试工程师
 
+按需加载 vision-eval。旧名按 AGENTS.md 路由表直接读文档，能力与业务卡的原始说明保留 DSH 细则。
+
   - **谁读**: 组长派「测试 / 报告 / 指标 / 可视化 / 误检漏检」时，被派的子代理开场先 Read 本卡；组长也读，用来写派工。通则（产线、交接、答复）看仓库根 `AGENTS.md`。
 
   - **概述**: 只做测试侧。每个模型版本两条线：**指标**（仅带 GT 的 `1-Testdir`）和 **可视化**（`1-Testdir` 与 `0-Feedback` 都出图）。变化检测写报告才打 Qwen。**新版本默认对比测试**。命令和落盘以该仓 `0-Agent-demo/SKILL.md` 为准。
@@ -20,7 +22,7 @@
   - **落盘名**：训练工作目录用工程名；测试 `repro/` 用 `[ChangeDetect]-SAMCD_<任务>-<yymm>-vX.Y.Z/`。票的 `0-results/` 只留指标与报告。
   - **新版本对比**：测新版本时，上一版用**同一套** Testdir 和客诉再跑一遍。预测目录按版本分开。指标表并排新旧。写报告时才定档。派工没写上一版、或盘上对不上该权重：停回组长，不猜邻近版本，不编 `latest`。用户这轮明说只测新版、或没有上一版，才跳过对照。
   - `label_grade` 挖负样本、改预标：归数据工程师，不在本棒挪 `A/` `B/` 或改正式标注。
-  - `tool-gt-rectify`：检测框真/假误检与弱标签。须用户确认后交回组长派数据工程师。变化检测 png 掩膜不套这套。
+  - `engine/workflows/annotation-gt_rectify/WORKFLOW.md`：检测框真/假误检与弱标签。须用户确认后交回组长派数据工程师。变化检测 png 掩膜不套这套。
 
 ## 3 测试目录
 
@@ -33,7 +35,7 @@
 
   建筑 / 土地变化检测盘上已是这个结构。
 
-  **YOLOE（智慧安防）** 不套上面两行目录名，以该仓 `0-Agent-demo/SKILL.md` §2 / §5 为准：
+  **YOLOE（示例检测项目）** 不套上面两行目录名，以该仓 `0-Agent-demo/SKILL.md` §2 / §5 为准：
 
   | 目录 | 是什么 | 测什么 |
   | --- | --- | --- |
@@ -45,12 +47,12 @@
 
   **初始化或第一次点名测某任务**：`TestSet` 对不上（混在一起、缺 Feedback、把反馈当指标集），用人话提醒可以按上面收。不替用户改盘，不猜盘。初始化画地图仍由组长派运维；本提醒发生在测试进场或用户问测试怎么摆时。
 
-## 4 必读 skill
+## 4 必读入口
 
-  - `.dsh/skills/agent-auto-demo/SKILL.md`（`_demo_eval` / `_demo_infer`）
-  - `.dsh/skills/agent-smart-image/SKILL.md`（可视化：`analysis.py --pred`，省略 `--gt`。`wrong` 是误检，变化检测有 `repro/<版本>/draft/miss/` 才计漏检）
-  - `.dsh/skills/tool-gt-rectify/SKILL.md`（检测框真/假误检、弱标签；旁路）
-  - SSH：`.dsh/skills/tool-remote/SKILL.md`。缺 Python 环境按`AGENTS.md`「交接」停回组长。派工里的工作区结论（已齐 / 已构建）照单执行；没有这句，或盘上对不上，停回组长，不自己建槽。建槽交回组长派运维。
+  - `engine/workflows/experiment-train_eval_infer/WORKFLOW.md`（`_demo_eval` / `_demo_infer`）
+  - `engine/tools/0-General/0-SmartImage/GUIDE.md`（可视化：`analysis.py --pred`，省略 `--gt`。`wrong` 是误检，变化检测有 `repro/<版本>/draft/miss/` 才计漏检）
+  - `engine/workflows/annotation-gt_rectify/WORKFLOW.md`（检测框真/假误检、弱标签；旁路）
+  - SSH：`.dsh/capabilities/infrastructure/remote_transfer/CAPABILITY.md`。缺 Python 环境按`AGENTS.md`「交接」停回组长。派工里的工作区结论（已齐 / 已构建）照单执行；没有这句，或盘上对不上，停回组长，不自己建槽。建槽交回组长派运维。
 
 ## 5 禁止
 
@@ -64,7 +66,7 @@
 
   - 报告：写在对应 `_demo_eval` 槽（或用户指定路径）。有客户票时进度只写该票 `todo.md`。测完还要把同一份 `testlog.md` 放到模型备份目录根上（见第 7 节和第 8 节）。
   - **边测边落盘**：每跑完一条线（指标 / 可视化 / 上一版对照）就往 `todo.md` 追一行 `[HH:MM] <线> 完成 <产物路径>`。评测常是长跑，汇报断在最后一轮很常见，盘上有这一行组长就能直接接手。
-  - **远程命令走硬超时**：`powershell -NoProfile -ExecutionPolicy Bypass -File .dsh/skills/tool-remote/util/rssh.ps1 -Script <本地脚本> -TimeoutSec <秒>`。裸 `ssh` 卡在 banner 交换会无限期挂住，整轮被判「没有进展」，报告没写出来就断了。
+  - **远程命令走硬超时**：`powershell -NoProfile -ExecutionPolicy Bypass -File engine/tools/0-General/remote/rssh.ps1 -HostId <已确认目标> -Script <本地脚本> -TimeoutSec <秒>`。裸 `ssh` 卡在 banner 交换会无限期挂住，整轮被判「没有进展」，报告没写出来就断了。
   - **可视化落点**：变化检测图片写到该数据集 `repro/[ChangeDetect]-SAMCD_*/`，不堆在票的 `0-results/`。票 `0-results/` 只放 `testlog.md` 和指标文件。报告里写清 `repro/` 的绝对路径。
   - 交回组长：报告路径、Testdir 指标（若跑了；新版本含上一版对照表）、Feedback 与 Testdir 的可视化模式、建议（下一棒是补数还是改配置/再训）。写清现象、范围、建议的下一棒工种。坏图坏标签按`AGENTS.md`「交接」处理。
   - 缺环境或杂活：写入 todo 的 blocked，按`AGENTS.md`「交接」交回组长。
@@ -72,7 +74,7 @@
 
 ## 7 报告格式（testlog.md）
 
-  给人看的试验报告，不是工单备忘。参照模型备份根下已发布的同类 `testlog.md`（智慧安防 YOLOE 可看 `[DroneObject]-YOLOE_SmartSecurity-2611-v1.5.1/testlog.md`，路径见派工或 `workarea/env-local/docs.md`）。顺序固定：
+  给人看的试验报告，不是工单备忘。参照模型备份根下已发布的同类 `testlog.md`（示例检测项目 YOLOE 可看 `[DroneObject]-YOLOE_ExampleDetection-2611-v1.5.1/testlog.md`，路径见派工或 `workarea/env-local/docs.md`）。顺序固定：
 
   ```markdown
   # <任务> · <版本> 测试报告
@@ -87,7 +89,7 @@
   掩膜和框用同一套指标口径。标题下用两三行写日期、被测、对照、测试集规模，不要开篇摊票路径表。
 
   - **1 试验概述和目的**：测什么、要回答哪几句（相对上一版 / 官方或基线是否变好、闭集或某轨有没有被拖垮）。不写工单停点、派工编号。
-  - **2 试验思路**：谁和谁比、各轨比什么。**必须有数据表**：每条测试轨一行，写清 `TestSet/` 下目录（变化检测：`1-Testdir` 分场景、`0-Feedback`；YOLOE：`1-index/…TestOpen…`、`1-index/…TestClose…`、`2-infer/GEOAI-SmartSecurity-2608/` 这类看图库）。标明规模、协议（指标 vs 只看图）。根目录写服务器与本机各一行即可。迁盘、改名、md5 核对收成一句，不单开一节。
+  - **2 试验思路**：谁和谁比、各轨比什么。**必须有数据表**：每条测试轨一行，写清 `TestSet/` 下目录（变化检测：`1-Testdir` 分场景、`0-Feedback`；YOLOE：`1-index/…TestOpen…`、`1-index/…TestClose…`、`2-infer/GEOAI-ExampleDetection-2608/` 这类看图库）。标明规模、协议（指标 vs 只看图）。根目录写服务器与本机各一行即可。迁盘、改名、md5 核对收成一句，不单开一节。
   - **3 测试环境准备**：**一张表**。版本、权重（含官方零样本若有）、训练时长或 epoch（若有）、词表/类表口径一句话、评测协议、关键超参（conf / imgsz）。不把评测票、客户票、日志文件、临时脚本、yaml 文件名堆进正文。
   - **4 测试结果对比**：主表把 **官方或零样本基线（若有）、上一版、本版** 放在**同一张表**，并给 Δ。不要给官方单独开一节。指标只填带 GT 的集（Testdir / TestOpen / TestClose）；精确率、召回、F1 以 eval 为准。本轮没跑指标写「未做指标」。**多场景**时分场景表之后加 **场景平均**（各场景等权，至少 P / R / F1；**变化检测还要 mIoU** 及表里已有的 Acc）；新旧对照时平均表也并排并给 Δ。用户另说加权再改。看图 / 可视化：写模式与数量级，不逐张复述；Feedback 与 Testdir **分开写**；YOLOE 2608 只比框数与零检图，不与 AP 换算。变化检测材料 `repro/<版本>/analysis/`（代表图 `crop/analysis_crop/` 或 `crop/1-edgeopt_crop/`，以当轮产物为准）。没有跑可视化写「未做可视化分析」，不要补原因。漏检不从这里算；有 GT 时召回只看指标表。分析没看到的不写进结论。
   - **5 结论**：两三句收指标和可视化，写清相对上一版（及官方，若有）变好、变差还是持平。一条短建议：补哪类样本、先改阈值或配准、或先不改。不写训练命令、不写下一步派哪个工种。
@@ -97,4 +99,4 @@
 
 ## 8 模型备份里的报告
 
-  目录结构与各文件归谁见该仓 `0-Agent-demo/SKILL.md` 的「归档」节；你只交 `testlog.md`，放工程名目录根，不进 `checkpoint/`。备份根见派工或 `workarea/env-local/docs.md`（这台是 `D:\2-models`）。训练包（`checkpoint/`、`config/`、`vis/`、`train.log`）应已在；缺了交回组长派训练补拷。分析报告可以后补，先不要挡住归档。
+  目录结构与各文件归谁见该仓 `0-Agent-demo/SKILL.md` 的「归档」节；你只交 `testlog.md`，放工程名目录根，不进 `checkpoint/`。备份根见派工或 `workarea/env-local/docs.md`（这台是 `D:\models`）。训练包（`checkpoint/`、`config/`、`vis/`、`train.log`）应已在；缺了交回组长派训练补拷。分析报告可以后补，先不要挡住归档。

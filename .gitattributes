@@ -2,3 +2,5 @@
 **/engine/map_inventory.py -text
 **/engine/map_refresh.py -text
 shared/updates/** -text
+
+**/standards/** -text

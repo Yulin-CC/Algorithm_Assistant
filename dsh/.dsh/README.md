@@ -1,8 +1,8 @@
 # 🧰 Agent Skills 工作区（DSH 版）
 
-给标注 / 数据产线用的 Agent 工作区：组长加五名工程师。人说话 → `skills/` 调度 → `engine/tools/` 叶子干活。叶子不下载权重、不私自写正式 `labels/` / `jsons/`（整理叶除外）。环境默认 **uv**（`tool-build-env`，由运维装）。产线总览在仓库根 [README.md](../README.md)，常驻规则在 [AGENTS.md](../AGENTS.md)。
+给标注 / 数据产线用的 Agent 工作区：组长加五名工程师。人说话 → `.dsh/skills/` 决策 → `.dsh/capabilities/` 基础能力与 `engine/workflows/` 业务卡 → `engine/tools/` 叶子干活。叶子不下载权重、不私自写正式 `labels/` / `jsons/`（整理叶除外）。环境默认 **uv**（`tool-build-env`，由运维装）。产线总览在仓库根 [README.md](../README.md)，常驻规则在 [AGENTS.md](../AGENTS.md)。
 
-本目录**只放 DSH 平台胶水**：`skills/`、`roles/`、`team/`、`onboarding.md`。叶子、服务、蓝图都在工作区 `engine/`，工单在根上 `customer/`。
+本目录**放 DSH 平台胶水、基础能力与规范**：`skills/`、`roles/`、`capabilities/`、`standards/`、`team/`、`onboarding.md`。业务卡、叶子、服务、蓝图都在工作区 `engine/`，工单在根上 `customer/`。
 
 - [1 怎么分层](#1-怎么分层)
 - [2 调度技能（`skills/`）](#2-调度技能skills)
@@ -22,25 +22,30 @@
 ```
 工作区根/
 ├── AGENTS.md                     # 常驻规则（不在 .dsh 里）
-├── engine/                       # 产线：叶子、服务、蓝图
+├── engine/                       # 产线：业务卡、叶子、服务、蓝图
+│   ├── workflows/                # 业务卡与人审停点
 │   ├── tools/                    # 叶子脚本
 │   │   ├── 0-General/            # 本机手眼：状态、文件、识图
 │   │   └── 1-DataEngine/         # 产线：整理、分类、检测/分割预标
 │   ├── server/                   # 服务：端口、模型名、客户端、台账
 │   └── buildenv/                 # 施工蓝图：服务与算法仓怎么从零搭
 ├── customer/                     # 客户票：工单 + 进度，不复制引擎
-└── .dsh/                         # 只放平台胶水
+└── .dsh/                         # 平台胶水、能力与规范
     ├── onboarding.md             # 「请进行项目初始化」的执行脚本
-    ├── skills/                   # 何时唤起、怎么确认、怎么探服务
+    ├── skills/                   # 六项专业决策
     ├── roles/                    # 五名工程师的角色卡；子代理开场读
+    ├── capabilities/             # 基础能力：工单、环境、Git、建槽等
+    ├── standards/                # 共享工程规范的本地快照
     ├── team/                     # 组长房间：board.py + PROTOCOL.md
     └── README.md                 # 本文件
 ```
 
 | 层 | 干什么 | 不干什么 |
 | --- | --- | --- |
-| `skills/` | 路由、闸门、确认话术、台账 | 不写具体转换/推理代码 |
+| `skills/` | 专业判断与选路 | 不写具体转换/推理代码 |
 | `roles/` | 一个工种的职责、必读技能、禁止、交接 | 不复述产线通则（在 `AGENTS.md`） |
+| `capabilities/` | 基础能力：工单、环境、Git、建槽等完整说明 | 不复述业务卡细节 |
+| `standards/` | 共享工程规范快照 | 不改写本端规则 |
 | `engine/tools/` 叶 | `.skill` + `util/` 真跑脚本 | 不拷进 customer；Qwen 叶不下权重 |
 | `customer/` | 类名、路径、点位、GoldSet、todo | 不复制 classify/detseg 引擎 |
 | `engine/server/` | 服务表 + HTTP/gRPC 客户端 + probe | 不在本仓库起 vLLM/SAM 进程；不写启动脚本路径（那在 `workarea/link.md`）；不写装法（那在 `engine/buildenv/`） |
@@ -52,11 +57,15 @@
 - 数据根目录必须用户给，禁止猜盘。
 - 预标 / 分类只写 `draft/`、`jsons-det-pre` 等；正式 `jsons/` / `labels/` 要用户另开 **整理** 或合并。
 - 有客户票时进度只写该票 `todo.md`，不要在数据集 `draft/todo-*.md` 再写一份。
-- 未经同意不要动 `Y:\算法样本库\`。
+- 未经同意不要动 `Y:\sample-library\`。
 
 ---
 
 ## 2 调度技能（`skills/`）
+见[路由表](../AGENTS.md)、[本地规范](standards/README.md)和[业务卡](../engine/workflows/README.md)。以下为旧名速查，只读对应文档，不作为 skill 加载。
+
+技能首行必须为 YAML 起始符，结尾同样用三条短横线。name 与目录一致，限小写字母、数字和连字符，最长 64 字符。description 用第三人称写用途和触发条件，最长 1024 字符。保持自动调度。叶包和票内 .skill 不参与发现。
+
 
 目录名 = YAML `name`。用 `skill` 工具按名字加载。
 
@@ -119,11 +128,11 @@
 | `util/run.py` | 在允许路径内跑 `.py` / `.sh`，超时并截断输出 |
 | `util/paths.py` | **路径白名单**（不是容器沙箱） |
 
-默认允许根：家目录、临时目录、已存在的 `D:/0-data` `D:/1-project` `D:/4-docs` `/home/user` `/home/user` `/tmp`。再加 `LOCALMACHINE_ROOTS`。
+默认允许根：家目录、临时目录、已存在的 `D:/data` `D:/projects` `D:/docs` `/home/example/user` `/home/example/user` `/tmp`。再加 `LOCALMACHINE_ROOTS`。
 
 ```bash
 python engine/tools/0-General/1-LocalMachine/util/system.py gpu
-python engine/tools/0-General/1-LocalMachine/util/files.py ls "D:/0-data"
+python engine/tools/0-General/1-LocalMachine/util/files.py ls "D:/data"
 ```
 
 ---
@@ -163,7 +172,7 @@ Qwen 视觉二/多分类。不写正式 `labels/`。
 | `yolo26` | 本地 YOLO26 权重 | 闭集、已有权重。用户点名才走 |
 | `sam3` | 本地 `sam3.pt` + 文本提示 | 开放词汇概念。用户点名才走 |
 
-旧的 `2-Image-DetSeg/qwen` 叶已删除。检测/分割只剩这三个；门控、识图、误检过滤由 `agent-smart-image` 的 `label_grade.py` 承担。
+旧的 `2-Image-DetSeg/qwen` 叶已删除。检测/分割另支持 WeVisOne，按本地叶包确认；门控、识图、误检过滤由 `agent-smart-image` 的 `label_grade.py` 承担。
 
 ### 5.4 Grounding 数据集引擎（未接线）
 
@@ -238,7 +247,7 @@ DSH 自身另有文件沙箱（`danger-full-access` / `workspace-write` / `read-
 | AgentScope Runtime Sandbox | 代码 / 浏览器 / 文件系统隔离；Docker 或阿里云 AgentRun | https://runtime.agentscope.io/zh/sandbox/sandbox_service.html |
 | AIO Sandbox（All-in-One） | 代码解释器 + 无头浏览器；REST / MCP；云上对应阿里云函数计算 | https://github.com/agent-infra/sandbox |
 
-**状态：未接入。** 本机改 `D:\0-data` 的产线继续只用白名单。
+**状态：未接入。** 本机改 `D:\data` 的产线继续只用白名单。
 
 ---
 

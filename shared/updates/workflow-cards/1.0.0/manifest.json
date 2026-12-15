@@ -1,0 +1,32 @@
+{
+  "component": "workflow-cards",
+  "version": "1.0.0",
+  "kind": "code",
+  "source": "codex",
+  "files": {
+    "engine/workflows/README.md": "3c4d991e5c77c61731fc86f6cb2584d3844c6c16b5dea6c3c7a57c08caee80ab",
+    "engine/workflows/assistant_sync/WORKFLOW.md": "f0e0565079791d5e65109092c0dffb25737f010ed7909153094b54e126dd579b",
+    "engine/workflows/box_relabel/WORKFLOW.md": "40463667125312700e3a617c84c208c1bf9bc0df58a2d82f3c22791184602219",
+    "engine/workflows/build_env/WORKFLOW.md": "d540de6d6783c614fb099ba4a7e10735b8a34832bcc4e59364a681ed32ba19bd",
+    "engine/workflows/customer_task/WORKFLOW.md": "98fe6b82a065a438a6e0d4e3e7b613507dedfa094428465e19c6c564d5920f6d",
+    "engine/workflows/data_engine/WORKFLOW.md": "3d27d913f7d1e0325a109c61b26a9e93b4244a6ba97ed9e125f1b3c7535b519c",
+    "engine/workflows/dataset_merge/WORKFLOW.md": "e59212969be963b9bac6b5c33455319aac3da263f8c0e879a66e374da7285ff8",
+    "engine/workflows/evaluate/WORKFLOW.md": "8e9f4d973ae1ce98291645e2f7eb287c0d43d8f134d73b848633bcdde3f471b0",
+    "engine/workflows/git_repository/WORKFLOW.md": "145ae71fd6ad7865ad02b5f62bd985244350e3e8f90207dabaf2e0b4ce345327",
+    "engine/workflows/gt_rectify/WORKFLOW.md": "9afb8f1224cc28f166684e61c0d47747e5093519f7c09af34f4f61ed841a0232",
+    "engine/workflows/leaf_run/WORKFLOW.md": "15017e7ef769fdeec832190408c6a871b1fb63c2da4f3001923cff2cef8a1253",
+    "engine/workflows/prelabel/WORKFLOW.md": "a5d86e3e82ce18068d9a2e059865990e53e307feda6b186c4ead0e80dabe6807",
+    "engine/workflows/project_merge/WORKFLOW.md": "4a4c2ef38cf2207f79e0fea186121705f3bc4f4d860db0ff93ea77d87156dc0c",
+    "engine/workflows/pseudo_label_verify/WORKFLOW.md": "f0e5bf66d6decc6383b3ab7901ae4d5d30f5bc28c7fad457c3ce4ea07519bea5",
+    "engine/workflows/pyramid_label/WORKFLOW.md": "fcccfa1071104d7ad58e7fd848b5b178e243c8db040d93bddee17ab45e634acd",
+    "engine/workflows/quickstart/WORKFLOW.md": "a70cb67db81d9cab69f6ee373ef1092aba9882482bd3e26605638539f422206b",
+    "engine/workflows/remote_transfer/WORKFLOW.md": "2f4d679c3316510b9a2808a2ef925de331a6133a88330d51fcb266021e606118",
+    "engine/workflows/setup_demo/WORKFLOW.md": "8c482ffa266717defdae9cd9c35e92ef92e3487a262df784a4d8cdbf77112d59",
+    "engine/workflows/smart_image/WORKFLOW.md": "cfdcd023c3920e9e8c14663dae036ccf41d33c341ffde17786e1b7bcc95dd1f7",
+    "engine/workflows/source_adapt/WORKFLOW.md": "1fbd5963b0db664edf2eb1f17281208ff1d5178b8344858a561ee55f281dfe8d",
+    "engine/workflows/train/WORKFLOW.md": "b0a26de3462e099cc1c8e2afbe496c9ef4cc9e030d2e95d050d5a4dfb8c9e56f",
+    "engine/workflows/train_eval_infer/WORKFLOW.md": "e3adcc01404b8556ccae08b3091fcbd41937841505b1c1fbe69c6197c9148b11",
+    "engine/workflows/workspace/WORKFLOW.md": "790c3ad49aedb26d6e09af6d3bd7027118495120abca89ddbea0ad05a54e9179"
+  },
+  "notes": "d69047f761be8b62502468fa9ece1f6d9150d078a39c64fdbd19a1fa70243d02"
+}

@@ -18,7 +18,7 @@ git clone https://github.com/CASIA-IVA-Lab/FastSAM.git
 
 ## 2 整理项目
 
-按 `skills/standard-project_merge` 走。本仓已有 `0-Agent-demo`、`0-QuickStart`、`config`、`data`、`fastsam`、`ultralytics`、`utils`，不用重建。
+按 `.cursor/capabilities/engineering/project_merge/CAPABILITY.md` 走。本仓已有 `0-Agent-demo`、`0-QuickStart`、`config`、`data`、`fastsam`、`ultralytics`、`utils`，不用重建。
 
 ## 3 装环境
 
@@ -63,7 +63,7 @@ python 0-QuickStart/scripts/inference.py --dataset ./images/dogs.jpg --weights .
 | 要做的事 | 走哪个 |
 | --- | --- |
 | 推理 | `0-QuickStart/1-inference.sh` 或 `scripts/inference.py` |
-| 训练 | `skills/agent-auto_demo` |
+| 训练 | `engine/workflows/experiment-train_eval_infer/WORKFLOW.md` |
 
 ## 7 参考
 

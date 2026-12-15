@@ -46,7 +46,7 @@ customer/                         # 某一单：工单 + 进度，不复制引�
 - 数据根目录必须用户给，禁止猜盘。
 - 预标 / 分类只写 `draft/`、`jsons-det-pre` 等；正式 `jsons/` / `labels/` 要用户另开 **整理** 或合并。
 - 有客户票时进度只写该票 `todo.md`，不要在数据集 `draft/todo-*.md` 再写一份。
-- 未经同意不要动 `Y:\算法样本库\`。
+- 未经同意不要动 `Y:\sample-library\`。
 
 ---
 
@@ -95,11 +95,11 @@ customer/                         # 某一单：工单 + 进度，不复制引�
 | `util/run.py` | 在允许路径内跑 `.py` / `.sh`，超时并截断输出 |
 | `util/paths.py` | **路径白名单**（不是容器沙箱） |
 
-默认允许根：家目录、临时目录、已存在的 `D:/0-data` `D:/1-project` `D:/4-docs` `/home/user` `/home/user` `/tmp`。再加 `LOCALMACHINE_ROOTS`。
+默认允许根：家目录、临时目录、已存在的 `D:/data` `D:/projects` `D:/docs` `/home/example/user` `/home/example/user` `/tmp`。再加 `LOCALMACHINE_ROOTS`。
 
 ```bash
 python tools/0-General/1-LocalMachine/util/system.py gpu
-python tools/0-General/1-LocalMachine/util/files.py ls "D:/0-data"
+python tools/0-General/1-LocalMachine/util/files.py ls "D:/data"
 ```
 
 ---
@@ -162,22 +162,22 @@ customer/<票>/
 
 | 票 | 功能 |
 | --- | --- |
-| `image-260811-pyramidlabel` | 金字塔扩标（FloatingObject：boat/person）；训练脚手架在 `util/quickstart/` |
-| `image-260827-class-complement` | 基类互补流程与脚本；工单模板，`data_root` 空则停 |
-| `image-260902-changedetect` | 建筑变化描述，走 `0-SmartImage` |
-| `image-260911-classify-field` | 田间变化数据，只分类 **B**：农田 / 非农田，七点 |
-| `image-260912-qwen-smartcity` | 智慧城市 testset 检测。旧票，原走已删除的 qwen 叶，仅留档 |
-| `image-260922-qwen-testset` | 测试集航线检测。旧票，原走已删除的 qwen 叶，仅留档 |
-| `image-260924-agri-box2seg` | 农业农村：框转多边形 |
-| `image-260926-roadcrack-fengqing` | 道路裂缝，只出框 |
-| `image-260927-classify-firelane-crops` | 消防通道 crop 的 mask 门控分类 |
-| `image-260927-rm-customer` | 旧模型推理：截图与预测 json |
-| `image-261010-tocleanset-pyramid` | tocleanset（FieldShed，779 张）金字塔扩标，YOLO26；工单在 require，脚本复用 260811 |
-| `image-261013-tinroof-pyramid` | TinRoof 铁皮屋顶金字塔扩标；种子 `zzz-TinRoof/gold`，待标 `toclean` |
-| `image-261020-smartcity-complement` | SmartCity 类别补全：金标 `Testset`，互补 `Trainvalset` |
-| `image-261021-smarttraffic-prelabel` | SmartTraffic testset 按 require 矩阵补框（SAM3 / 旧 Qwen 叶 / YOLO26 权重） |
-| `image-261026-smarttraffic-yoloe` | SmartTraffic YOLOE 试标 car / truck，写 `jsons-det-pre`，不改正式 `jsons/` |
-| `image-261106-det-vehicle-groundingpi` | GEOAI 样本：GroundingPI 出框，Triton SAM 出多边形。胶水在票 `util/`，不走 Qwen detseg 叶 |
+| `image-<date>-<slug>` | 金字塔扩标（FloatingObject：boat/person）；训练脚手架在 `util/quickstart/` |
+| `image-<date>-<slug>` | 基类互补流程与脚本；工单模板，`data_root` 空则停 |
+| `image-<date>-<slug>` | 建筑变化描述，走 `0-SmartImage` |
+| `image-<date>-<slug>` | 田间变化数据，只分类 **B**：农田 / 非农田，七点 |
+| `image-<date>-<slug>` | 智慧城市 testset 检测。旧票，原走已删除的 qwen 叶，仅留档 |
+| `image-<date>-<slug>` | 测试集航线检测。旧票，原走已删除的 qwen 叶，仅留档 |
+| `image-<date>-<slug>` | 农业农村：框转多边形 |
+| `image-<date>-<slug>` | 道路裂缝，只出框 |
+| `image-<date>-<slug>` | 消防通道 crop 的 mask 门控分类 |
+| `image-<date>-<slug>` | 旧模型推理：截图与预测 json |
+| `image-<date>-<slug>` | tocleanset（FieldShed，779 张）金字塔扩标，YOLO26；工单在 require，脚本复用 260811 |
+| `image-<date>-<slug>` | TinRoof 铁皮屋顶金字塔扩标；种子 `zzz-TinRoof/gold`，待标 `toclean` |
+| `image-<date>-<slug>` | ExampleCity 类别补全：金标 `Testset`，互补 `Trainvalset` |
+| `image-<date>-<slug>` | SmartTraffic testset 按 require 矩阵补框（SAM3 / 旧 Qwen 叶 / YOLO26 权重） |
+| `image-<date>-<slug>` | SmartTraffic YOLOE 试标 car / truck，写 `jsons-det-pre`，不改正式 `jsons/` |
+| `image-<date>-<slug>` | GEOAI 样本：GroundingPI 出框，Triton SAM 出多边形。胶水在票 `util/`，不走 Qwen detseg 叶 |
 
 进度在各票 `todo.md`。换类/换路径只改 `require/`，不要改票内 `.skill`。
 
@@ -215,7 +215,7 @@ customer/<票>/
 | AgentScope Runtime Sandbox | 代码 / 浏览器 / 文件系统隔离；Docker 或阿里云 AgentRun | https://runtime.agentscope.io/zh/sandbox/sandbox_service.html |
 | AIO Sandbox（All-In-One） | 代码解释器 + 无头浏览器；REST / MCP；云上对应阿里云函数计算 | https://github.com/agent-infra/sandbox |
 
-**状态：未接入。** 本机改 `D:\0-data` 的产线继续只用白名单。
+**状态：未接入。** 本机改 `D:\data` 的产线继续只用白名单。
 
 ---
 
@@ -226,3 +226,7 @@ Cursor 扫描 **`<工作区>/.cursor/skills/`**。本仓技能已在该目录，
 **不要**把本仓 `skills/` 链进 `~/.cursor/skills/`：链过去会指到用户家目录。
 
 换机：用本仓库当工作区打开。`REPO` = 工作区根（上一级）。本机 ↔ 服务器地图在上一级 `README.md`。叶子在 `engine/tools/`，工单在 `customer/`。开**新对话**后技能列表才会刷新。
+
+## 本地知识入口
+
+[基础能力](capabilities/README.md) · [规范快照](standards/README.md) · [业务流水线](../engine/workflows/README.md)

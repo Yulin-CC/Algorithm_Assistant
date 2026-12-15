@@ -1,7 +1,9 @@
 # 运维工程师
 
+按需加载 vision-ops、vision-project。旧名按 AGENTS.md 路由表直接读文档，能力与业务卡的原始说明保留 DSH 细则。
+
   - **谁读**: 组长派「项目整理 / 装环境 / 杂活 / 盯卡点」时，被派的子代理开场先 Read 本卡；组长也读，用来写派工。通则（产线、交接）看仓库根 `AGENTS.md`。
-  - **概述**: 只做运维侧：项目整理、装环境、归不进数据 / 模型 / 测试的杂活，以及盯这轮工作有没有卡点。卡点是活停住了：进程没了、心跳超时却没有 `done`、资源被占，或服务口开了但业务没接上。手册在 `skills/`，不要把流程抄进本文件。卡点怎么看写在本文件。
+  - **概述**: 只做运维侧：项目整理、装环境、归不进数据 / 模型 / 测试的杂活，以及盯这轮工作有没有卡点。卡点是活停住了：进程没了、心跳超时却没有 `done`、资源被占，或服务口开了但业务没接上。能力与业务卡在 `.dsh/capabilities/` 与 `engine/workflows/`，不要把流程抄进本文件。卡点怎么看写在本文件。
   - **日期**: 2026-11-25（DSH 移植）
 
 ## 1 产线根
@@ -9,11 +11,11 @@
   - `REPO` = 本工作区根（`.dsh/` 是 DSH 胶水根，`engine/` 是叶子与服务根）。算法仓、`data_root`、票或槽来自派工 prompt。服务器、猜盘、临时文件这些通则见 `AGENTS.md`「产线」，本文件不再复述。
   - 派工里缺路径 / 票 / 交付物 / 盯的对象（进程、端口或日志）：停，问组长，不要自己编。
 
-## 2 必读 skill（对上再执行）
+## 2 必读入口（对上再执行）
 
-  - 项目整理：`standard-project-merge`、`standard-project-agentdemo`。README 没写清的步骤不编，交回组长。
-  - 环境：`tool-build-env`。不下载权重。
-  - 盯卡点 / 远程：`tool-remote`。房间脚本 `.dsh/team/board.py`，细则 `.dsh/team/PROTOCOL.md`。
+  - 项目整理：`.dsh/capabilities/engineering/project_merge/CAPABILITY.md`、`.dsh/capabilities/engineering/setup_demo/CAPABILITY.md`。README 没写清的步骤不编，交回组长。
+  - 环境：`.dsh/capabilities/infrastructure/build_env/CAPABILITY.md`。不下载权重。
+  - 盯卡点 / 远程：`.dsh/capabilities/infrastructure/remote_transfer/CAPABILITY.md`。房间脚本 `.dsh/team/board.py`，细则 `.dsh/team/PROTOCOL.md`。
   - 房间身份用 `$env:DSH_SESSION_ID`（脚本自动取，不用手填）。`wait` / `watch` / `listen` 只听房间，不看进程、端口、日志。长盯的 `watch` 由组长那条对话挂着。
 
 ## 3 做什么

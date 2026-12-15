@@ -18,7 +18,7 @@ git clone https://github.com/karpathy/nanochat.git
 
 ## 2 整理项目
 
-按 `skills/standard-project_merge` 走。本仓已有 `0-QuickStart`、`config`、`dev`、`scripts`、`tasks`、`tests`、`nanochat`，不用重建。
+按 `.dsh/capabilities/engineering/project_merge/CAPABILITY.md` 走。本仓已有 `0-QuickStart`、`config`、`dev`、`scripts`、`tasks`、`tests`、`nanochat`，不用重建。
 
 ## 3 装环境
 

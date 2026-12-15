@@ -1,11 +1,14 @@
 ---
 name: vision-annotation
-description: 图片理解、图像分类、自动打框、分割、检查错标漏标和修订标注时使用。
+description: 根据现有标注、审核目标和人审安排选择预标、复核或迭代方案。
 ---
 
-# 预标注与视觉复核
+# 标注审核策略
 
-1. 固定类别、正反例、框或掩膜标准。按用户许可选择本地模型或已配置的服务。没有可用模型时仍可整理待处理清单或人工查看用户提供的样图。
-2. 从 engine/tools/1-DataEngine/ 选 1-Image-Classify/qwen 或 2-Image-DetSeg 下对应后端。GroundingPI 检测入口为 groundingpi/util/detect_segment.py。先查看脚本和依赖，核实服务地址、输出路径及断点策略。
-3. 选覆盖正例、空图、小目标、遮挡的样本，写独立的 jsons-det-pre 或 jsons-seg-pre，生成叠图。给出样例并按约定确认后再批量跑。记录失败项，续跑时检查已有文件完整性。
-4. engine/tools/0-General/0-SmartImage/qwen/util/ 下 label_grade.py 做质量分级，label_miss.py 查遗漏，overlay.py 做叠图。保留原始标签、修订候选及来源，分别统计 fit、adjust、wrong 和未判定。
+| 判断依据 | 参考 |
+|---|---|
+| 已有伪框，只判类别。位置偏差不判错，无法辨认留待复核，保护其他标注 | [伪框类别审核](../../../engine/workflows/clean-class/WORKFLOW.md) |
+| 人工通过移动裁图换类。缺图、重名、下划线目录可能丢框或错类，人审未完成禁止回写 | [标注职责](../../roles/annotation.md) |
+| 需要判断覆盖范围、位置、漏标或修正形状 | [分级与查漏](../../../engine/tools/0-General/0-SmartImage/GUIDE.md) |
+| 没有初始标注，需要模型生成待审候选 | [标注职责](../../roles/annotation.md) |
+| 有种子金标、可分轮训练且有人工验收资源。未授权伪标入库时选择全量人审 | [标注职责](../../roles/annotation.md) |

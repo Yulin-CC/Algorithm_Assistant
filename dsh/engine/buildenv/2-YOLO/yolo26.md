@@ -18,7 +18,7 @@ git clone https://github.com/Yulin-CC/YOLO26.git
 
 ## 2 整理项目
 
-按 `skills/standard-project_merge` 走。本仓已有 `0-Agent-demo` 三槽（`_demo_train`、`_demo_infer`、`_demo_eval`）、`0-QuickStart`、`config`、`data`、`weights`，不用重建。
+按 `.dsh/capabilities/engineering/project_merge/CAPABILITY.md` 走。本仓已有 `0-Agent-demo` 三槽（`_demo_train`、`_demo_infer`、`_demo_eval`）、`0-QuickStart`、`config`、`data`、`weights`，不用重建。
 
 ## 3 装环境
 
@@ -51,9 +51,9 @@ python -c "from ultralytics import YOLO; m = YOLO('yolo26n.pt'); print('OK')"
 
 | 要做的事 | 走哪个 |
 | --- | --- |
-| 训练 / 推理 / 评估 | `skills/agent-auto_demo` |
+| 训练 / 推理 / 评估 | `engine/workflows/experiment-train_eval_infer/WORKFLOW.md` |
 | 场景文字 OCR | `0-QuickStart/4-ocr.sh`，说明在 `z_others/ocr-port.md` |
-| 预标 | `skills/agent-data_engine` 的 yolo26 叶 |
+| 预标 | `engine/tools/1-DataEngine/GUIDE.md` 的 yolo26 叶 |
 
 ## 7 参考
 

@@ -1,0 +1,27 @@
+{
+  "component": "standards",
+  "version": "3.0.0",
+  "kind": "code",
+  "source": "shared",
+  "files": {
+    "standards/README.md": "026aaf2afa83fefd743529cf90adfdb4eaca21a7ed6b01a06cc4883c9ab16d5a",
+    "standards/assistant/skill.md": "02ed0000b95fccb9f571eb23755c060235786b5dbbe3aed54c5f5364fd197ae7",
+    "standards/assistant/ticket.md": "13379f3f478dcca5c98fa3632392e68abee1021ba95440a7ca6ae4cd4bd1715a",
+    "standards/assistant/tool.md": "f898d436b2c286b165a804e88c50e6f7dc5fae776ed983d533c8868b09f37c14",
+    "standards/assistant/workflow.md": "9b5b251645889d386cddd33d6d6fcce2841705877d40dc5c17604af7877883b5",
+    "standards/dataset/change-detection.md": "5fd607302ed7b88cb9b2d5454d5fe0c8d36283a092a00ea3e9e3dac6ba377939",
+    "standards/dataset/general.md": "c2544b9cd0c263f85eb886ced2f39bfb9213c3e195e2d2d2b040b46baa39d7a7",
+    "standards/dataset/yolo.md": "3d5f1fb580821b19a9888b4d2e5cb5c4417e07ad4c85e63bd50242f29ee775c3",
+    "standards/dataset/yoloe-val.md": "dcb4acd7c62ebaa1f00faa853de91f28bd81d3a52d28e3797ebef09e6d456bbe",
+    "standards/dataset/yoloe.md": "74e6e71841c3681c043accf11d9005836f15dbe60803ea344b5b7ac25c619ed9",
+    "standards/documentation/readme-git.md": "a3a2c35b9b7033196167097b4692d121f5c04a7fe909f35143f991cb387f4e5c",
+    "standards/documentation/readme.md": "9dd6c9f5f321379262c9f2da29d447b04bc2a2450a4cdb5959202264c8c0ea2f",
+    "standards/project/agent-demo.md": "2b48b708c41fb63db6ba0d9250c73e3ded433472a4f2439cd5d4142084cb8213",
+    "standards/project/experiments.md": "f83cdb61029883edad0ae79f8c99cdaf34b861093313eb6303ff7a52cac28c62",
+    "standards/project/git.md": "57611fbf7c1ed58ca225fee088e49e517e3c61b101adbc5627e60ea899fe5f6d",
+    "standards/project/quickstart.md": "c78be0062766613dbcfebd958d48579a834e8ed8fdd6b5f70c746cdf244c3532",
+    "standards/project/structure.md": "74fda9a669c00775763d045fd0d85f9094acca39169805a5f85a403efad81d12",
+    "standards/python/script.md": "46445a08f5ba53cb51adc99a5509dcb7d8b687cabe7a0da712c2d052356344fe"
+  },
+  "notes": "d2accf8776b63883f962d8a7b8e17bae2513fdb82ff31459b0b60e4e7b973f28"
+}

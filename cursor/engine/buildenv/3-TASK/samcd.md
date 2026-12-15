@@ -18,7 +18,7 @@ git clone https://github.com/Yulin-CC/SAM-CD.git
 
 ## 2 整理项目
 
-按 `skills/standard-project_merge` 走。本仓已有 `0-Agent-demo` 三槽（每槽有 `SKILL.md`）、`0-QuickStart`、`config`、`data`、`models`、`weights`，不用重建。
+按 `.cursor/capabilities/engineering/project_merge/CAPABILITY.md` 走。本仓已有 `0-Agent-demo` 三槽（每槽有 `SKILL.md`）、`0-QuickStart`、`config`、`data`、`models`、`weights`，不用重建。
 
 ## 3 装环境
 
@@ -44,8 +44,8 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 
 | 要做的事 | 走哪个 |
 | --- | --- |
-| 训练 / 推理 / 评估 | `skills/agent-auto_demo`，三槽是 `_demo_train` / `_demo_infer` / `_demo_eval` |
-| 变化检测分析 | `skills/agent-smart_image` 的 `analysis.py --pred` |
+| 训练 / 推理 / 评估 | `engine/workflows/experiment-train_eval_infer/WORKFLOW.md`，三槽是 `_demo_train` / `_demo_infer` / `_demo_eval` |
+| 变化检测分析 | `engine/tools/0-General/0-SmartImage/GUIDE.md` 的 `analysis.py --pred` |
 
 ## 7 参考
 

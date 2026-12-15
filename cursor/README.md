@@ -4,9 +4,9 @@
 
 **在 Cursor 中由组长协调五类工程师，用项目规则、角色卡和组长房间跟踪任务。**
 
-| 📁 工作区 | 📚 项目技能 | 🔄 公共更新 |
+| 📁 工作区 | 📚 决策技能 | 🔄 公共更新 |
 | :---: | :---: | :---: |
-| `cursor/` | **21** 项 | [agent-sync](.cursor/skills/agent-sync/SKILL.md) |
+| `cursor/` | **6** 类 | [assistant_sync](.cursor/capabilities/management/assistant_sync/CAPABILITY.md) |
 
 [项目首页](../README.md) · [Cursor](../cursor/README.md) · [DeepSeek Harness](../dsh/README.md) · [Codex](../codex/README.md) · [Shared](../shared/README.md)
 
@@ -104,11 +104,14 @@ Cursor 通过 [项目规则](.cursor/rules/algorithm-assistant.mdc) 和 [角色�
 ├── customer/                         # 客户票（gitignore）
 ├── engine/
 │   ├── tools/                        # 叶子脚本
+│   ├── workflows/                    # 流水线操作卡
 │   ├── server/                       # 端口、模型名、客户端、台账
 │   └── buildenv/                     # 施工蓝图
 └── .cursor/
-    ├── rules/                        # 常驻规则
-    ├── skills/                       # 何时唤起、怎么确认
+    ├── rules/                        # 常驻规则（含旧名路由）
+    ├── standards/                    # 规范快照
+    ├── capabilities/                 # 基础手册
+    ├── skills/                       # 六类决策；跨机脚本 tool-remote_link
     ├── agents/                       # 五名工程师；TeamLeader 是组长房间
     └── hooks.json
 ```
@@ -222,7 +225,7 @@ flowchart TD
 | --- | --- | --- | --- |
 | 📋 项目 | `/project-engineer` | 先对在岗落盘。工单要的目录已在盘上就写成已齐，不问。再写可执行步骤 | 票路径、产物对照、请组长定、现在拍板 |
 | 🗂️ 数据处理 | `/data-engineer` | 整理、预标、识图、叠图质检、裁框改类、金字塔扩标 | 票 todo、产物路径、类名、是否人审 |
-| 🏋️ 模型 | `/train-engineer` | 算法仓三槽开训、验证、推理。派工写明源码适配时，按 `agent-source_adapt` 把上游一个功能切进指定仓库。日常三槽不改上游源码 | 槽路径、权重、配置、日志；源码适配交移植说明 |
+| 🏋️ 模型 | `/train-engineer` | 算法仓三槽开训、验证、推理。派工写明源码适配时，按 `source_adapt` 操作卡把上游一个功能切进指定仓库。日常三槽不改上游源码 | 槽路径、权重、配置、日志；源码适配交移植说明 |
 | 🧪 测试 | `/test-engineer` | 测指定版本，写 testlog。新版本同一套数据对照上一版。误检漏检分析汇总定档 `wrong` 和已有漏检，写入 `draft/analysis/` | 报告路径、指标（含新旧对照）、误漏检清单、补数还是改配 |
 | 🛠️ 运维 | `/ops-engineer` | 项目整理、装环境、杂活。盯这轮有没有卡点：进程没了、心跳超时没有 done、资源被占、服务口开了但业务没接上 | 卡在哪一侧、已齐或已构建、建议的下一棒。没卡写「这轮没卡」并带 PID 或日志末行 |
 
@@ -250,15 +253,17 @@ flowchart TD
 
 <a id="skills"></a>
 
-## 📚 6 技能分三层
+## 📚 6 角色、决策、规范与流水线
 
-| 层 | 数量 | 入口 |
-| --- | --- | --- |
-| 🎯 调度 | 7 | 数据引擎、开票、金字塔、识图、三槽训练、源码适配、跨助手更新 |
-| 📐 规范 | 10 | README、git 首页、脚本、skill、数据集合并、叶子闸门、项目合并、Agent-demo、QuickStart、git 仓库 |
-| 🔧 工具 | 4 | 改标签、装环境、弱标签、SSH |
+判断在 `.cursor/skills/vision-*`，标准在 `.cursor/standards/`，步骤在 `engine/workflows/`。旧技能名只作别名，见常驻规则「规范与操作卡」。跨机硬超时脚本仍在 `.cursor/skills/tool-remote_link/util/rssh.ps1`。
 
-部分文件夹用下划线，YAML `name` 用连字符，例如 `agent-smart_image` 对应 name `agent-smart-image`。
+| 层 | 入口 |
+| --- | --- |
+| 👷 角色 | 组长 + 五名工程师；标注判断由数据处理工程师执行 |
+| 🎯 决策 | vision-ops / project / data / annotation / train / eval |
+| 📚 基础能力 | [操作手册](.cursor/capabilities/README.md) |
+| 📐 规范 | [.cursor/standards/README.md](.cursor/standards/README.md) |
+| 🔧 流水线 | [engine/workflows/README.md](engine/workflows/README.md) |
 
 ---
 
@@ -266,7 +271,7 @@ flowchart TD
 
 ## ⚙️ 7 数据引擎接线
 
-以 `skills/agent-data_engine` 的调度表为准。未接线的行停住，不用别的叶子顶替。GroundingPI 出框后默认再走 SmartImage 叠图校验。定档之后的漏检、补标和调整都在 SmartImage。
+以后端选择见 [数据引擎操作卡](engine/tools/1-DataEngine/GUIDE.md)。未接线的行停住，不用别的叶子顶替。GroundingPI 出框后默认再走 SmartImage 叠图校验。定档之后的漏检、补标和调整都在 SmartImage。
 
 | 能力 | 后端 | 落点 | 调度 |
 | --- | --- | --- | --- |
@@ -276,7 +281,7 @@ flowchart TD
 | 🎯 检测 / 分割 | SAM3 | `2-Image-DetSeg/sam3` | ✅ 已接线，文本提示 |
 | 🎯 检测 / 分割 | GroundingPI | `2-Image-DetSeg/groundingpi` | ✅ 已接线，预标默认 |
 | 🎯 检测 / 分割 | WeVisOne-VL | `2-Image-DetSeg/wevisone` | ✅ 已接线，用户点名；分割再交 Triton SAM |
-| 🔍 识图 / 定档 / 过滤 / 补标 / 调整 | Qwen + SAM | `0-General/0-SmartImage/qwen` | 走 `agent-smart-image`。默认 Qwen |
+| 🔍 识图 / 定档 / 过滤 / 补标 / 调整 | Qwen + SAM | `0-General/0-SmartImage/qwen` | 走 `smart_image` 操作卡。默认 Qwen |
 | 🔍 OCR / 点 / 指代 | WeVisOne-VL | `0-General/0-SmartImage/wevisone` | 点名 WeVisOne；掩膜仍 Triton SAM |
 | 📭 Grounding 数据集 | YOLOE / SAM3 / Qwen | `3-GD` / `4-GD` / `5-GD` | 占位，未接线 |
 

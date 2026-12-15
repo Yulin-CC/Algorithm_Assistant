@@ -34,11 +34,11 @@ git clone https://github.com/THU-MIG/yoloe.git YOLOE
 
 ## 2 整理项目
 
-按 `skills/standard-project_merge` 走，这一步别跳，否则后面的脚本找不到文件：
+按 `.dsh/capabilities/engineering/project_merge/CAPABILITY.md` 走，这一步别跳，否则后面的脚本找不到文件：
 
 1. 读上游 `README.md`，确认目录约定
 2. 建 `0-QuickStart/`（团队版已有，跳过）
-3. 按 `skills/standard-project_agentdemo` 建 `0-Agent-demo` 三槽：`_demo_train`、`_demo_infer`、`_demo_eval`
+3. 按 `.dsh/capabilities/engineering/setup_demo/CAPABILITY.md` 建 `0-Agent-demo` 三槽：`_demo_train`、`_demo_infer`、`_demo_eval`
 4. 散落文件归档到 `z-others/`
 5. 重写根 `README.md`（团队版已有）
 
@@ -115,7 +115,7 @@ bash 0-QuickStart/1-inference.sh
 - **Python 必须是 3.10**。上游 `pyproject.toml` 钉死了，3.12 装不上。
 - **软链会丢**。clone 上游后 `pyproject.toml` / `requirements.txt` 两个软链不存在，必须重建。
 - **`config/mobileclip:blt/` 是目录名带冒号**，在 Windows 上不合法。这仓只能在 Linux 上跑。
-- **`config/vocab/` 是词表**，训练前要确认这轮用的词表在不在（`proj-261123-yoloe-gd05` 那次就是为词表做消融）。
+- **`config/vocab/` 是词表**，训练前要确认这轮用的词表在不在（`proj-<date>-<slug>` 那次就是为词表做消融）。
 - **开集训练要合并 yaml**：`data/train_colorcar.yaml` 别手改，走 `data/` 下的生成脚本。
 
 ## 6 后续
@@ -124,10 +124,10 @@ bash 0-QuickStart/1-inference.sh
 
 | 要做的事 | 走哪个 |
 | --- | --- |
-| 准备数据 | `skills/agent-data_engine` 的 organize，或 `1-data-process/` |
-| 训练 | `skills/agent-auto_demo` 的 `_demo_train` 槽 |
-| 推理 / 评估 | `skills/agent-auto_demo` 的 `_demo_infer` / `_demo_eval` |
-| 预标 | `skills/agent-data_engine` |
+| 准备数据 | `engine/tools/1-DataEngine/GUIDE.md` 的 organize，或 `1-data-process/` |
+| 训练 | `engine/workflows/experiment-train_eval_infer/WORKFLOW.md` 的 `_demo_train` 槽 |
+| 推理 / 评估 | `engine/workflows/experiment-train_eval_infer/WORKFLOW.md` 的 `_demo_infer` / `_demo_eval` |
+| 预标 | `engine/tools/1-DataEngine/GUIDE.md` |
 | 看这台机器上它在哪 | `workarea/env-<主机>/projects.md` |
 
 ## 7 参考
@@ -135,4 +135,4 @@ bash 0-QuickStart/1-inference.sh
 - 上游：https://github.com/THU-MIG/yoloe
 - 权重：https://huggingface.co/jameslahm/yoloe/tree/main
 - 团队调研笔记：https://www.wolai.com/6BYdTivH3Pe7YG6CdDehom
-- 源码适配（把上游某功能切进本仓）：`skills/agent-source_adapt`
+- 源码适配（把上游某功能切进本仓）：`.dsh/capabilities/engineering/source_adapt/CAPABILITY.md`

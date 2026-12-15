@@ -1,0 +1,26 @@
+{
+  "component": "business-workflows",
+  "version": "1.0.0",
+  "kind": "code",
+  "source": "codex",
+  "files": {
+    "engine/tools/0-General/0-SmartImage/GUIDE.md": "23da769107bd083e238207e43edc141e3a9bea29c038ea2f33fa3477a16ac385",
+    "engine/tools/1-DataEngine/GUIDE.md": "0238228779614980ea2a358abf02287b21135260d843dfbc4310a04ce981410a",
+    "engine/workflows/1-Dataset/dataset_merge/DETAILS.md": "a9bee21255b27b510f9732e8d75421cf768b2e9f4abd619c15365ac286aacfe5",
+    "engine/workflows/1-Dataset/dataset_merge/WORKFLOW.md": "4e2b397fab7fbdee7557476bcfb666feb313d0c8fceb218d32c68600fd26e058",
+    "engine/workflows/2-Annotation/box_relabel/DETAILS.md": "86873ba4cdb0aff6f6dc2d08658c35d3337aa13f7b54062ef6c1552b2326b800",
+    "engine/workflows/2-Annotation/box_relabel/WORKFLOW.md": "24526edf4cffb18d9ef5473cf931df1cc3c90de25860cf71e7bf5dc8d63b54d7",
+    "engine/workflows/2-Annotation/gt_rectify/DETAILS.md": "0ab2f402176c299d25859deb0f7545a3527331e76f21620d451dbd16c18bec96",
+    "engine/workflows/2-Annotation/gt_rectify/WORKFLOW.md": "016562b3f0025158b367059c40d317b1d6e6f92d48217e015da0aabd0c15a42a",
+    "engine/workflows/2-Annotation/prelabel/WORKFLOW.md": "fd3fba7d286ddb9bb353bf0dec9d5ae649da01889a1b48128450b0160cfabed0",
+    "engine/workflows/2-Annotation/pseudo_label_verify/WORKFLOW.md": "9f85b5c56ededa2931c075f8583b9002eb186a2ec69c3815cad5dc0d73341c97",
+    "engine/workflows/2-Annotation/pyramid_label/DETAILS.md": "9b90a40b28a59a23341568e5e938a970a8ae3cf6a91c805a694374af5db23356",
+    "engine/workflows/2-Annotation/pyramid_label/WORKFLOW.md": "9c6248f787ce46c96b12c4b77b281c1e6181f320032adf9c63f9dc722b2ee628",
+    "engine/workflows/3-Experiment/evaluate/WORKFLOW.md": "52cf511481aa8bc879c3e62000930c7e0b7307f02518f2e79fe55239ee1ccdb0",
+    "engine/workflows/3-Experiment/train/WORKFLOW.md": "9a26b600c71e110883102ee478070f79f6847391a57c6a2a0419df08a3d09c24",
+    "engine/workflows/3-Experiment/train_eval_infer/DETAILS.md": "dda533a6e5eca256aa267c70e7e6be160963d1e07d4ef977043b2eb255d37087",
+    "engine/workflows/3-Experiment/train_eval_infer/WORKFLOW.md": "243e5007b19e119295c81c8d8913f8028642f2bb59fb38f3ba228d35a0687180",
+    "engine/workflows/README.md": "69a1f6400be6c0993283ad034523e0a9e4c7c263ee8b4ef49e6bd2d25b4d5969"
+  },
+  "notes": "ddbd6419a26fb5f4b6c8035c1cf5c23bd8e40513781fa25160c6905a76b4b2ea"
+}

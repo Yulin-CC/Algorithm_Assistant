@@ -18,7 +18,7 @@ git clone https://github.com/longzw1997/Open-GroundingDino.git 6-GroundingDINO
 
 ## 2 整理项目
 
-按 `skills/standard-project_merge` 走。本仓已有 `0-QuickStart`、`2-label-process`、`config`、`data`、`datasets`、`models`、`util`，不用重建。
+按 `.dsh/capabilities/engineering/project_merge/CAPABILITY.md` 走。本仓已有 `0-QuickStart`、`2-label-process`、`config`、`data`、`datasets`、`models`、`util`，不用重建。
 
 ## 3 装环境
 

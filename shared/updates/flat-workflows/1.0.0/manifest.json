@@ -1,0 +1,26 @@
+{
+  "component": "flat-workflows",
+  "version": "1.0.0",
+  "kind": "code",
+  "source": "codex",
+  "files": {
+    "engine/tools/0-General/0-SmartImage/GUIDE.md": "23da769107bd083e238207e43edc141e3a9bea29c038ea2f33fa3477a16ac385",
+    "engine/tools/1-DataEngine/GUIDE.md": "0238228779614980ea2a358abf02287b21135260d843dfbc4310a04ce981410a",
+    "engine/workflows/README.md": "1368e9f2fcf17b78216bd3d9461db198f42125c6ebab9d5081ee093b3ad3d36a",
+    "engine/workflows/annotation-box_relabel/DETAILS.md": "86873ba4cdb0aff6f6dc2d08658c35d3337aa13f7b54062ef6c1552b2326b800",
+    "engine/workflows/annotation-box_relabel/WORKFLOW.md": "d221eceedbdebeab678f0034a1e96b399cc5711d69ba6c2ac18dd4c6190dc757",
+    "engine/workflows/annotation-gt_rectify/DETAILS.md": "0ab2f402176c299d25859deb0f7545a3527331e76f21620d451dbd16c18bec96",
+    "engine/workflows/annotation-gt_rectify/WORKFLOW.md": "016562b3f0025158b367059c40d317b1d6e6f92d48217e015da0aabd0c15a42a",
+    "engine/workflows/annotation-prelabel/WORKFLOW.md": "2dd88ea9f6253ebed61407f1a06b7cfa712c5611ab05b3d393c0cd6443bc6c4e",
+    "engine/workflows/annotation-pseudo_label_verify/WORKFLOW.md": "6c458ee42323079b1460b1e3ac7309b828c618f2120542f78979fb71050b3a98",
+    "engine/workflows/annotation-pyramid_label/DETAILS.md": "9b90a40b28a59a23341568e5e938a970a8ae3cf6a91c805a694374af5db23356",
+    "engine/workflows/annotation-pyramid_label/WORKFLOW.md": "2f43315e0a4878080f971a15fa6c94ab946bf218d87e9149613268f654faa821",
+    "engine/workflows/dataset-merge/DETAILS.md": "d558591abad6b1e5bd77ddf935e3dbc0e1a3fd4204fd0ad1aa5032caa0085ef4",
+    "engine/workflows/dataset-merge/WORKFLOW.md": "c2fe5dad66a5ac36c66fb4e668aba0d13f02dd4434390487a497388177a238e7",
+    "engine/workflows/experiment-evaluate/WORKFLOW.md": "d8e632ba95c55befe5625da732da817d6c133a588ca38f1e20d7ee4f27fc0457",
+    "engine/workflows/experiment-train/WORKFLOW.md": "7913e9c756e839050b262f62bace2f146648e79b5225cab04fdc5fdd8da83374",
+    "engine/workflows/experiment-train_eval_infer/DETAILS.md": "dda533a6e5eca256aa267c70e7e6be160963d1e07d4ef977043b2eb255d37087",
+    "engine/workflows/experiment-train_eval_infer/WORKFLOW.md": "353b5de22b7a8964cc311059745d45712a1ac688f030db57da0d0172f184f1d5"
+  },
+  "notes": "60e939984fa8b4af50935404b9cd7795684f9f28d0c61926abe51c655f2b913e"
+}

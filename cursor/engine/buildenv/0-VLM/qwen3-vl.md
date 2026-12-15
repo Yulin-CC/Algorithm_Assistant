@@ -22,7 +22,7 @@ git clone https://github.com/Yulin-CC/Qwen3-VL.git
 
 ## 2 整理项目
 
-按 `skills/standard-project_merge` 走。本仓已有 `0-QuickStart`、`0-Agent-demo`、`config`、`data`，不用重建。
+按 `.cursor/capabilities/engineering/project_merge/CAPABILITY.md` 走。本仓已有 `0-QuickStart`、`0-Agent-demo`、`config`、`data`，不用重建。
 
 ## 3 装环境
 
@@ -85,7 +85,7 @@ python -c "import torch; print('torch', torch.__version__); print('cuda', torch.
 
 | 要做的事 | 走哪个 |
 | --- | --- |
-| 训练 / 推理 | `skills/agent-auto_demo` |
+| 训练 / 推理 | `engine/workflows/experiment-train_eval_infer/WORKFLOW.md` |
 | 起 vLLM 服务（Qwen / GroundingPI） | [vllm.md](vllm.md) |
 | 权重从哪拉 | [vllm.md](vllm.md) §4 |
 | 服务端口与模型名 | `engine/server/services/qwen.md` |

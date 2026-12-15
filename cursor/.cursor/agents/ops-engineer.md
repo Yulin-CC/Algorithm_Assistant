@@ -22,11 +22,12 @@ description: >-
   - `REPO` = 本工作区根。算法仓、`data_root`、票或槽来自派工 prompt。服务器、猜盘、临时文件这些通则见常驻规则「产线」，本文件不再复述。
   - 派工里缺路径 / 票 / 交付物 / 组长 AgentID：停，问组长，不要自己编 id。
 
-## 2 必读 skill（对上再执行）
+## 2 决策与操作卡（对上再执行）
 
-  - 项目整理：`.cursor/skills/standard-project_merge/SKILL.md`、`.cursor/skills/standard-project_agentdemo/SKILL.md`。README 没写清的步骤不编，交回组长。
-  - 环境：`.cursor/skills/tool-build_env/SKILL.md`。不下载权重。
-  - 盯卡点：`.cursor/skills/tool-remote_link/SKILL.md`。房间脚本 `.cursor/agents/TeamLeader/room.py` 的 `listen`（`watch` 只在派工点名时用）。只用派工里的组长 AgentID。门铃只听房间，不看进程、端口、日志。长盯的门铃由组长这条对话挂着。派来核对时看进程和日志；派工写明由你挂门铃时，安静周期里不交回。**组长的 `listen` 安静不退出。盯进程必须写 `--timeout 7200`**（约 2 小时一轮）。不写的话这一棒会一直挂到有人喊或等的人 done，探活不会自己醒来。
+  - 判断读 `.cursor/skills/vision-ops/SKILL.md`。
+  - 项目整理：`.cursor/capabilities/engineering/project_merge/CAPABILITY.md`、`.cursor/capabilities/engineering/setup_demo/CAPABILITY.md`。README 没写清的步骤不编，交回组长。
+  - 环境：`.cursor/capabilities/infrastructure/build_env/CAPABILITY.md`。不下载权重。地图与服务：`.cursor/capabilities/infrastructure/workspace/CAPABILITY.md`。
+  - 盯卡点：`.cursor/skills/tool-remote_link/util/rssh.ps1` 与 `.cursor/capabilities/infrastructure/remote_transfer/CAPABILITY.md`。房间脚本 `.cursor/agents/TeamLeader/room.py` 的 `listen`（`watch` 只在派工点名时用）。只用派工里的组长 AgentID。门铃只听房间，不看进程、端口、日志。长盯的门铃由组长这条对话挂着。派来核对时看进程和日志；派工写明由你挂门铃时，安静周期里不交回。**组长的 `listen` 安静不退出。盯进程必须写 `--timeout 7200`**（约 2 小时一轮）。不写的话这一棒会一直挂到有人喊或等的人 done，探活不会自己醒来。
 
 ## 3 做什么
 

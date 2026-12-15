@@ -20,7 +20,7 @@ disable-model-invocation: true
   - **触发**：整理数据集、转 YOLO/YOLOE 开集/CD、划分 train/val；由 `agent-dataengine` 指定 `capability=organize`。
   - **本包根目录 `PKG_ROOT`**：`.skill/` 的上一级。
   - **数据根目录 `data_root`**：必须由用户给出，禁止猜测。
-  - **环境**：Read `skills/tool-build_env/SKILL.md`。默认 `NEED_TORCH=no`，`PKGS=pyyaml tqdm pillow opencv-python numpy`，venv slug=`organize`。仅 `grounding_generate_cache.py` 需要 `NEED_TORCH=yes` + `ultralytics`。
+  - **环境**：Read `.cursor/capabilities/infrastructure/build_env/CAPABILITY.md`。默认 `NEED_TORCH=no`，`PKGS=pyyaml tqdm pillow opencv-python numpy`，venv slug=`organize`。仅 `grounding_generate_cache.py` 需要 `NEED_TORCH=yes` + `ultralytics`。
   - **不做**：不下载权重、不跑预标叶、不生成 SAM mask（本包无该脚本）。不执行 `uv cache clean`。
 
 ---
@@ -82,7 +82,7 @@ disable-model-invocation: true
 
 ### 3.1 弱标签矫正
 
-  由 `skills/tool-gt_rectify/SKILL.md` 调度。本叶只裁图、落盘和评测，不加载权重。
+  由 `engine/workflows/annotation-gt_rectify/WORKFLOW.md` 调度。本叶只裁图、落盘和评测，不加载权重。
 
   | 工具 | 用途 |
   | --- | --- |

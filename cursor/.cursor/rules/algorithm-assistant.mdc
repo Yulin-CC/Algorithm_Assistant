@@ -14,8 +14,8 @@ alwaysApply: true
 - 临时文件只写仓库根 `.tmp/`，不写 `.cursor/_tmp/`，也不写 `.tmp/` 以外任何地方。根目录允许 `docs/`、`workarea/`、`engine/`、`customer/`。不把一次性脚本丢进 `engine/server/` 或 `engine/tools/`。`engine/server/ledger/runs.md` 是服务台账，留在原地。
 - 本机是 Windows：不起 vLLM、SAM、训练服务，这些都在服务器上跑。要操作或切换服务器时先 Read `workarea/link.md`；没填主机或目录就问，不要沿用别的机器。
 - 位置分四处：**`engine/buildenv/`** 是从零搭一个算法仓的蓝图；**`workarea/`** 是这台机器上东西在哪、怎么起；**`engine/server/`** 是服务端口、模型名、客户端；**`engine/server/config/*.json`** 是程序读的地址。
-- 用户说「搭一下某个仓」时，先读 `engine/buildenv/<仓名>.md`，照蓝图走：**先问装到哪**（用户没指定就用蓝图的默认路径）→ 拿源码 → `standard-project_merge` 整理 → 装环境 → 验证。装好后把实际路径写进 `workarea/env-<主机>/projects.md`。
-- 技能在 `.cursor/skills/`。Agent 按各 `SKILL.md` 开头 YAML 的 `description` 自动调度，不必先套一层路牌。叶子说明书仍在 `engine/tools/`、`customer/` 下的 `.skill/`。
+- 用户说「搭一下某个仓」时，先读 `engine/buildenv/<仓名>.md`，照蓝图走：**先问装到哪**（用户没指定就用蓝图的默认路径）→ 拿源码 → 按 [项目整理卡](.cursor/capabilities/engineering/project_merge/CAPABILITY.md) 整理 → 装环境 → 验证。装好后把实际路径写进 `workarea/env-<主机>/projects.md`。
+- 决策技能在 `.cursor/skills/` 六类 `vision-*`，按 YAML `description` 自动调度。基础能力在 `.cursor/capabilities/`，工程标准在 `.cursor/standards/`，执行顺序在 `engine/workflows/`。跨机硬超时脚本留在 `.cursor/skills/tool-remote_link/util/rssh.ps1`。叶子说明书仍在 `engine/tools/`、`customer/` 下的 `.skill/`。旧 `standard-*` / `tool-*` / `agent-*` 只作别名，见「规范与操作卡」。
 
 ### 干净仓
 
@@ -23,11 +23,11 @@ alwaysApply: true
 
 | 项 | 值 |
 | --- | --- |
-| 位置 | `/home/user/1-project/z-OTHERS/Algorithm_Assistant`（`user@192.0.2.10`，有 `.git`） |
+| 位置 | 工作地图中 z-OTHERS/AlgorithmAssistant 统一发布仓 |
 | 远程 | `github.com/Yulin-CC/Algorithm_Assistant`，分支 `main` |
 | 口径 | 不带主机、票、机器路径、服务台账；`.gitignore` 排除 `.tmp/`、`_tmp/`、`__pycache__`、`customer/`、`room.md`、`online.json` |
 
-更新流程：先把本产线的改动同步到服务器那个仓，确认 `git status` 干净，再提交并推 GitHub。**不要在本机新建干净仓副本**，也不要把本机路径写进服务器仓的文件。
+更新流程见 shared/RELEASE.md。先在独立候选副本核对并测试，授权后统一快进发布。**不要在本机新建干净仓副本**，也不要把本机路径写进服务器仓的文件。
 
 ## 初始化
 
@@ -80,9 +80,47 @@ alwaysApply: true
 - 负责：项目整理、装环境、未归类杂活，以及盯这轮工作有没有卡点。卡点含进程没了、心跳超时没有 `done`、资源被占，以及服务口开了但业务没接上。
 - 交回：卡在哪一侧、现象、范围、建议的下一棒工种。没卡写「这轮没卡」，带上 PID 或日志末行。环境或槽写明「已齐」或「已构建」。起服务交端口探活、业务 PID、日志就绪行；缺一项不算在起。
 
+## 规范与操作卡
+
+仅查规范不执行流程。建槽不启动训练。需要判断方案时读对应决策技能。明确指定规范或操作时按下表直达。角色索引见 `.cursor/agents/README.md`。
+
+| 意图 | 技能 | 入口 |
+|---|---|---|
+| 初始化、工作地图、服务与环境 | vision-ops | [决策](.cursor/skills/vision-ops/SKILL.md) |
+| 客户任务、项目整理、交接、实验槽 | vision-project | [决策](.cursor/skills/vision-project/SKILL.md) |
+| 转换、划分、合并、数据质检 | vision-data | [决策](.cursor/skills/vision-data/SKILL.md) |
+| 预标注、看图、标注分级、修订 | vision-annotation | [决策](.cursor/skills/vision-annotation/SKILL.md) |
+| 训练、复现、恢复实验 | vision-train | [决策](.cursor/skills/vision-train/SKILL.md) |
+| 验证、推理、误漏检分析 | vision-eval | [决策](.cursor/skills/vision-eval/SKILL.md) |
+
+| 意图 | Cursor 旧名 | 直接入口 |
+|---|---|---|
+| 只判断已有 pseudo 框类别 | — | [审核](engine/workflows/annotation-pseudo_label_verify/WORKFLOW.md) |
+| 运行已有三槽 Demo，串联训练、评测和推理 | agent-auto_demo | [操作卡](engine/workflows/experiment-train_eval_infer/WORKFLOW.md) |
+| 创建客户工单、整理需求或恢复项目票 | agent-customer_task | [基础能力](.cursor/capabilities/management/customer_task/CAPABILITY.md) |
+| 为 DataEngine 作业选择整理、分类、检测或分割后端 | agent-data_engine | [操作卡](engine/tools/1-DataEngine/GUIDE.md) |
+| 金字塔迭代标注、分轮抽样和人审续跑 | agent-pyramidlabel | [操作卡](engine/workflows/annotation-pyramid_label/WORKFLOW.md) |
+| 用 SmartImage 做图片描述、目标定位、标注分级和漏标分析 | agent-smart_image | [操作卡](engine/tools/0-General/0-SmartImage/GUIDE.md) |
+| 把指定上游功能移植到目标算法仓 | agent-source_adapt | [基础能力](.cursor/capabilities/engineering/source_adapt/CAPABILITY.md) |
+| 编写仓内工具、模块或算法的操作 README | standard-create_readme | [规范](.cursor/standards/documentation/readme.md) |
+| 编写面向 Git 仓库首页的项目介绍 | standard-create_readme_git | [规范](.cursor/standards/documentation/readme-git.md) |
+| 编写团队 Python 工具或批处理脚本 | standard-create_script | [规范](.cursor/standards/python/script.md) |
+| 新增、迁移或维护本仓决策技能 | standard-create_skills | [规范](.cursor/standards/assistant/skill.md) |
+| 合并多源数据或规范化 YOLO、YOLOE、变化检测数据集 | standard-dataset_merge | [规范](.cursor/standards/dataset/general.md) · [操作卡](engine/workflows/dataset-merge/WORKFLOW.md) |
+| 初始化 Git、建立基线、管理双仓、提交推送或回退 | standard-git_repo | [规范](.cursor/standards/project/git.md) · [基础能力](.cursor/capabilities/engineering/git_repository/CAPABILITY.md) |
+| 独立试跑 engine/tools 工具、验证批处理和断点续跑 | standard-leaf_run | [规范](.cursor/standards/assistant/tool.md) · [基础能力](.cursor/capabilities/infrastructure/leaf_run/CAPABILITY.md) |
+| 新建或修复 0-Agent-demo 三槽工作区 | standard-project_agentdemo | [规范](.cursor/standards/project/agent-demo.md) · [基础能力](.cursor/capabilities/engineering/setup_demo/CAPABILITY.md) |
+| 将上游算法仓整理为团队布局并归档根目录资料 | standard-project_merge | [规范](.cursor/standards/project/structure.md) · [基础能力](.cursor/capabilities/engineering/project_merge/CAPABILITY.md) |
+| 生成 0-QuickStart 训练、预测和评测启动脚本 | standard-quickstart | [基础能力](.cursor/capabilities/engineering/quickstart/CAPABILITY.md) |
+| 裁框到类别目录，人工移动后回写 LabelMe 或 YOLO 类别 | tool-annotation | [规范](.cursor/standards/assistant/tool.md) · [操作卡](engine/workflows/annotation-box_relabel/WORKFLOW.md) |
+| 按目标仓依赖搭建隔离 Python 环境并验证 GPU 或 CPU | tool-build_env | [基础能力](.cursor/capabilities/infrastructure/build_env/CAPABILITY.md) |
+| 按模型误检复核漏标并生成 _m 弱标签 | tool-gt_rectify | [操作卡](engine/workflows/annotation-gt_rectify/WORKFLOW.md) |
+| 在指定 Windows 与 Linux 环境间通过 SSH 传输和验收数据 | tool-remote_link | [基础能力](.cursor/capabilities/infrastructure/remote_transfer/CAPABILITY.md) |
+| 跨助手检查、适配、发布或回退公共功能 | agent-sync | [基础能力](.cursor/capabilities/management/assistant_sync/CAPABILITY.md) |
+
 ## 进场
 
-算法仓上的数据 / 训练 / 测试（YOLOE 同此）：组长派运维核对仓内 `0-Agent-demo`。有则按 `skills/standard-project_agentdemo` 确认；没有则按该技能新建槽、票和 `0-Agent-demo/SKILL.md`，不开训。运维 Read 仓库根 `README.md` 和该 `SKILL.md`：环境、数据格式、脚本对照、训练注意事项、评估和推理、何时停。没核实的节不编，交回组长问用户。YOLOE 一轮在槽内票目录，见 `skills/agent-auto_demo` [§3.1]；别的仓不套开集文件名。没有算法仓的纯数据活跳过这一步，`data_root` 仍须用户给。
+算法仓上的数据 / 训练 / 测试（YOLOE 同此）：组长派运维核对仓内 `0-Agent-demo`。有则按 [建槽卡](.cursor/capabilities/engineering/setup_demo/CAPABILITY.md) 确认；没有则按该卡新建槽、票和 `0-Agent-demo/SKILL.md`，不开训。运维 Read 仓库根 `README.md` 和该 `SKILL.md`：环境、数据格式、脚本对照、训练注意事项、评估和推理、何时停。没核实的节不编，交回组长问用户。YOLOE 一轮在槽内票目录，见模型工程师手册；别的仓不套开集文件名。没有算法仓的纯数据活跳过这一步，`data_root` 仍须用户给。
 
 ## 当日便签
 
@@ -106,7 +144,7 @@ alwaysApply: true
 本节对五名工程师都算。工程师手册只写本工种交回什么，不再复述本节。
 
 - 工程师不互相派工，也不另开兄弟工程师。需要另一工种、缺环境、或碰到不属于本工种的杂活：写入该票或该槽 `todo.md`，交回组长。
-- 缺 Python 环境一律停回组长，工程师不执行 `tool-build_env`、不自己装包。组长派运维装好，再派回原工种。
+- 缺 Python 环境一律停回组长，工程师不自己装包。组长派运维按 [环境卡](.cursor/capabilities/infrastructure/build_env/CAPABILITY.md) 装好，再派回原工种。
 - 默认串行（文件）。路径 / GPU 不冲突才并行。盘上和派工对不上就停，问组长。
 - 交回写清现象、范围、建议的下一棒工种。不要写「等用户决定」。各工种交回什么，见编制里该节。
 - 坏图、坏标签、读不出的文件只建议移到同一数据根下的缓存目录（如 `_cache_bad/`），不建议删除。清单写进该票 `todo.md`。
@@ -134,7 +172,7 @@ alwaysApply: true
 
 1. 一句结论（拆成几条线、各自要干完什么）。
 2. **怎么走**：每条线用人话列步骤。房间里还有人在挖或定档，必须写进第一步（如：土地那边别人还在定档，我们不另开；停了再整理）。不能只说「已经有一套负样本」把进行中的活略掉。
-3. **请核对工单**：编号列出路径，支持改，例如工单1：`customer/proj-261118-fieldchange-neg/require/require.md`。
+3. **请核对工单**：编号列出路径，支持改，例如工单1：`customer/proj-<date>-<slug>/require/require.md`。
 4. 已经齐了什么、先不用管什么。落点、训练槽、起训权重不写在这里问。
 5. **最后**：票上「现在拍板」非空的一次问清（含后步才会碰到、但一定要人定的新类型）。再温柔请人看一眼工单：有要改的直接说；没问题回我一声，我们就按这个开始。不要「你现在只要给」「没有就回没有」「盖章」。
 
@@ -149,4 +187,4 @@ alwaysApply: true
 
 ## 跨助手更新
 
-用户要求检查、发布、适配或回退三方公共功能时，读取 `.cursor/skills/agent-sync/SKILL.md`。普通任务无需公共目录。
+用户要求检查、发布、适配或回退三方公共功能时，读取 [同步操作卡](.cursor/capabilities/management/assistant_sync/CAPABILITY.md)。普通任务无需公共目录。

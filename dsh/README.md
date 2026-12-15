@@ -6,7 +6,7 @@
 
 | 📁 工作区 | 📚 项目技能 | 🔄 公共更新 |
 | :---: | :---: | :---: |
-| `dsh/` | **21** 项 | [agent-sync](.dsh/skills/agent-sync/SKILL.md) |
+| `dsh/` | **6** 项 | [跨助手更新](.dsh/capabilities/management/assistant_sync/CAPABILITY.md) |
 
 [项目首页](../README.md) · [Cursor](../cursor/README.md) · [DeepSeek Harness](../dsh/README.md) · [Codex](../codex/README.md) · [Shared](../shared/README.md)
 
@@ -93,7 +93,7 @@ DeepSeek Harness 从 [AGENTS.md](AGENTS.md) 加载常驻规则，主会话按 [�
 
 ## 📁 1 仓库里有什么
 
-根上只有四个文件，`.dsh/` 只放 DSH 胶水；跑脚本、对服务、看装法都在 `engine/`。
+根上只有四个文件，`.dsh/` 放 DSH 胶水、基础能力与规范；跑脚本、对服务、看装法都在 `engine/`。
 
 ```
 ./
@@ -105,7 +105,8 @@ DeepSeek Harness 从 [AGENTS.md](AGENTS.md) 加载常驻规则，主会话按 [�
 │   ├── MIGRATION.md                  # Cursor 版 → DSH 版对照
 │   ├── 开发日志.md                    # 每次迭代改了什么、为什么
 │   └── 三层技术结构.html
-├── engine/                           # 产线：叶子、服务、蓝图
+├── engine/                           # 产线：业务卡、叶子、服务、蓝图
+│   ├── workflows/                # 业务卡与人审停点
 │   ├── tools/                        # 叶子脚本（0-General、1-DataEngine）
 │   ├── server/                       # 服务端口、模型名、客户端、台账
 │   └── buildenv/                     # 施工蓝图：每个算法仓、每种服务怎么从零搭起来
@@ -115,11 +116,13 @@ DeepSeek Harness 从 [AGENTS.md](AGENTS.md) 加载常驻规则，主会话按 [�
 │   ├── habits.md                     # 个人习惯画像：已确认的长期偏好
 │   └── env-local/                    # 本机数据根、项目根、文档
 ├── .tmp/                             # 临时文件只写这里，不进库
-└── .dsh/                             # 平台胶水，只给 DSH 认
+└── .dsh/                             # 平台胶水、能力与规范
     ├── README.md                     # 工作区分册：分层、技能、角色卡、房间
     ├── onboarding.md                 # 「请进行项目初始化」的执行脚本
     ├── roles/                        # 五名工程师的角色卡（子代理开场读）
-    ├── skills/                       # 何时唤起、怎么确认、怎么探服务
+    ├── skills/                       # 六项专业决策
+    ├── capabilities/                 # 基础能力：工单、环境、Git、建槽等
+    ├── standards/                    # 共享工程规范的本地快照
     └── team/                         # 组长房间：board.py + PROTOCOL.md
 ```
 
@@ -247,15 +250,12 @@ flowchart TD
 
 <a id="skills"></a>
 
-## 📚 6 技能分三层
+## 📚 6 专业决策、基础能力与业务卡
 
-| 层 | 数量 | 入口 |
-| --- | --- | --- |
-| 🎯 调度 | 7 | 数据引擎、开票、金字塔、识图、三槽训练、源码适配、跨助手更新 |
-| 📐 规范 | 10 | README、git 首页、脚本、skill、数据集合并、叶子闸门、项目合并、Agent-demo、QuickStart、Git 仓 |
-| 🔧 工具 | 4 | 改标签、装环境、弱标签、SSH |
+组长按[路由表](AGENTS.md)选择 vision-project、vision-data、vision-annotation、vision-train、vision-eval 或 vision-ops。数据工程师兼标注。旧名用于查表。
+[工程规范](.dsh/standards/README.md)保留本地快照；基础能力在 `.dsh/capabilities/`，业务卡在[业务卡索引](engine/workflows/README.md)，负责串联工具、确认和恢复。只审核已有伪框类别走 [类别审核](engine/workflows/annotation-pseudo_label_verify/WORKFLOW.md)。
 
-目录名与 YAML `name` 一致，都用连字符，例如 `agent-smart-image`。加载用 DSH 的 `skill` 工具按名字取，也可以直接 Read `.dsh/skills/<名字>/SKILL.md`。
+目录名与 YAML `name` 一致，都用连字符，例如 `vision-annotation`。加载用 DSH 的 `skill` 工具按名字取，也可以直接 Read `.dsh/skills/<名字>/SKILL.md`。
 
 ---
 
@@ -263,7 +263,7 @@ flowchart TD
 
 ## ⚙️ 7 数据引擎接线
 
-以 `skills/agent-data-engine` 的调度表为准。未接线的行停住，不用别的叶子顶替。GroundingPI 出框后默认再走 SmartImage 叠图校验。定档之后的漏检、补标和调整都在 SmartImage。
+以 `engine/tools/1-DataEngine/GUIDE.md` 的调度表为准。未接线的行停住，不用别的叶子顶替。GroundingPI 出框后默认再走 SmartImage 叠图校验。定档之后的漏检、补标和调整都在 SmartImage。
 
 | 能力 | 后端 | 落点 | 调度 |
 | --- | --- | --- | --- |
@@ -272,7 +272,7 @@ flowchart TD
 | 🎯 检测 / 分割 | YOLO26 | `2-Image-DetSeg/yolo26` | ✅ 已接线，本地权重 |
 | 🎯 检测 / 分割 | SAM3 | `2-Image-DetSeg/sam3` | ✅ 已接线，文本提示 |
 | 🎯 检测 / 分割 | GroundingPI | `2-Image-DetSeg/groundingpi` | ✅ 已接线，预标默认 |
-| 🔍 识图 / 定档 / 过滤 / 补标 / 调整 | Qwen + SAM | `0-General/0-SmartImage` | 走 `agent-smart-image`。定档 `fit/adjust/wrong`，`label_filter` 过滤误检，adjust 用框中心 |
+| 🔍 识图 / 定档 / 过滤 / 补标 / 调整 | Qwen + SAM | `0-General/0-SmartImage` | 走 [SmartImage 指南](engine/tools/0-General/0-SmartImage/GUIDE.md)。定档 `fit/adjust/wrong`，`label_filter` 过滤误检，adjust 用框中心 |
 | 📭 Grounding 数据集 | YOLOE / SAM3 / Qwen | `3-GD` / `4-GD` / `5-GD` | 占位，未接线 |
 
 ---
@@ -281,7 +281,7 @@ flowchart TD
 
 ## 🎫 8 客户票
 
-工单保存在当前工作区的 `customer/`，不随 Git 分发。要开新票就说「客户任务」。要拆长列表就给目标文件，项目工程师开 `customer/proj-<yymmdd>-<slug>/`。助手按 `agent-customer-task` 建 `.skill`、`require/`、`util/` 和 `todo.md`。进度只写该票 `todo.md`。票里的路径必须人给，不要猜。
+工单保存在当前工作区的 `customer/`，不随 Git 分发。要开新票就说「客户任务」。要拆长列表就给目标文件，项目工程师开 `customer/proj-<yymmdd>-<slug>/`。助手按客户任务能力（`.dsh/capabilities/management/customer_task/CAPABILITY.md`）建 `.skill`、`require/`、`util/` 和 `todo.md`。进度只写该票 `todo.md`。票里的路径必须人给，不要猜。
 
 票内 `.skill/SKILL.md` 是**说明文件**，不是 DSH 技能，不进目录扫描；要跑就走票里的 `require/` 和 `util/`。
 

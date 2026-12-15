@@ -18,7 +18,7 @@ git clone https://github.com/debby-0527/SAM3-I.git
 
 ## 2 整理项目
 
-按 `skills/standard-project_merge` 走。本仓已有 `0-QuickStart`、`config`、`data`、`sam3`、`weights`，不用重建。
+按 `.dsh/capabilities/engineering/project_merge/CAPABILITY.md` 走。本仓已有 `0-QuickStart`、`config`、`data`、`sam3`、`weights`，不用重建。
 
 ## 3 装环境
 
@@ -53,7 +53,7 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 
 | 要做的事 | 走哪个 |
 | --- | --- |
-| 训练 / 推理 | `skills/agent-auto_demo` |
+| 训练 / 推理 | `engine/workflows/experiment-train_eval_infer/WORKFLOW.md` |
 
 ## 7 参考
 
