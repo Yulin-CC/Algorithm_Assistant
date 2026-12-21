@@ -1,0 +1,67 @@
+/* 晴海 · shared by workspace, review and editor */
+:root {
+  --page: #f9f9f6;
+  --sidebar: #f3f4f0;
+  --rail: #edefeb;
+  --surface: #ffffff;
+  --soft: #f5f6f3;
+  --track: #e9edea;
+  --line: #dfe4df;
+  --field: #cad5d4;
+  --ink: #29363d;
+  --muted: #596b72;
+  --canvas: #eff0f0;
+  --veil: rgb(32 40 41 / 26%);
+  --shadow: rgb(32 46 48 / 13%);
+
+  --hover: #effaff;
+  --wash: #ddf4ff;
+  --pressed: #c5ecfc;
+  --sky: #25afe5;
+  --wave: #0c94bb;
+  --blue: #006e99;
+  --action: #0079a6;
+  --action-hover: #00678e;
+  --focus: #0882ab;
+
+  --running: #176e97;
+  --running-bg: #e5f5fd;
+  --running-bar: #1798c6;
+  --success: #227358;
+  --success-bg: #e3f5ed;
+  --success-bar: #91cbb6;
+  --attention: #895509;
+  --attention-bg: #fff2da;
+  --danger: #ae3e42;
+  --danger-bg: #ffeded;
+  /* 晴海图表。仅用作图形填色，图例和数值沿用正文色。 */
+  --chart-sea: #56b6d8;
+  --chart-mint: #69bca6;
+  --chart-sand: #eab568;
+  --chart-iris: #a29ad9;
+  --chart-neutral: #bdcdd5;
+  --chart-grid: #e7eff2;
+  --chart-fill: linear-gradient(180deg, var(--chart-sea), #98d9ec);
+  --chart-panel: linear-gradient(115deg, #eff9fe, #f2faf7);
+}
+body { background: var(--page); color: var(--ink); }
+:where(button, input, select, textarea) { accent-color: var(--action); }
+:is(button, input, select, textarea, summary, a):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+dialog { background: var(--surface); color: var(--ink); }
+dialog::backdrop { background: var(--veil); }
+/* Keep native scroll controls clear of the rounded dialog corners. */
+@media (forced-colors: none) {
+  dialog::-webkit-scrollbar { width: 10px; height: 10px; }
+  dialog::-webkit-scrollbar-track { margin: 20px; }
+  dialog::-webkit-scrollbar-thumb {
+    background: var(--field);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    border-radius: 10px;
+  }
+  dialog::-webkit-scrollbar-corner { background: transparent; }
+}
+::selection { background: var(--pressed); color: var(--ink); }

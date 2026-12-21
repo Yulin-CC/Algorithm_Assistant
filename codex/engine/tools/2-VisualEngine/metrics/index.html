@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>算法指标 · VisualEngine</title>
+<link rel="stylesheet" href="../web/theme.css">
+<link rel="stylesheet" href="charts.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1150px;padding:28px 4vw;font:14px/1.55 "Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h1{font-size:22px}h2{font-size:18px}
+header,.row,.stats-title,nav,.qSwitch,button{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:1px solid var(--line)}
+.push{margin-left:auto}small,#status{color:var(--muted);font-size:13px}
+#status{margin:14px 0}#error{color:var(--danger);margin-bottom:10px}
+button,select{max-width:100%;font:inherit;color:inherit;padding:7px 13px;border:1px solid var(--line);background:white;border-radius:9px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:var(--wash);color:var(--blue);border-color:var(--sky)}
+.primary,.primary:hover{color:white;background:var(--action)}
+button:disabled{opacity:.55;cursor:default}
+.stats-title{margin:18px 0 12px}.stats-title h3{margin-right:auto;flex-wrap:wrap}
+.statNumbers{display:grid}.statNumbers b{display:block}
+.modelHistory button{border:0;background:transparent}
+.modelRecords{margin-top:16px}.compareFilter{margin-top:14px}
+.libEmpty{text-align:center}.compareAvailability{display:flex;justify-content:space-between}
+.evTick{white-space:nowrap}
+.versionCompare{margin-top:16px}
+#lib .modelFull{padding:6px 10px}
+dialog{border:1px solid var(--line);border-radius:14px;max-width:min(680px,94vw)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}dialog::backdrop{background:var(--veil)}
+[hidden]{display:none}
+@media(max-width:540px){body{padding:14px}.push{margin-left:0}.modelControls{gap:5px}button{padding:6px 9px}}
+</style>
+<body id="lib">
+<header><div><small>VisualEngine　/　本地评测</small><h1>算法指标</h1></div>
+<button class="primary push" id="load">打开 JSON</button>
+<input type="file" accept=".json" multiple hidden id="files"></header>
+<p id="status">选择本地 metrics.json 或 reports 报告。支持多选，文件只在本机读取。</p>
+<p id="error" role="alert"></p>
+<nav hidden><select id="model" aria-label="模型版本"></select><button id="single">指标概览</button><button id="compare">版本对比</button></nav>
+<main class="modelResults"></main>
+<dialog><form method="dialog"><button class="push">关闭</button></form><pre></pre></dialog>
+<script src="charts.js"></script>
+<script src="viewer.js"></script>
+</body></html>

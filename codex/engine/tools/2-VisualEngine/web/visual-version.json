@@ -1,0 +1,15 @@
+{
+  "version": "1.0.2",
+  "api": 1,
+  "host": "assistant",
+  "hashes": {
+    "review.html": "b369f6b47ea7f0066e000bd501461f8bbb29fafcb5654cf5e91a03ef0cae7a16",
+    "editor.html": "1cd40e30eb854c0f36d110994a5e96e2a3b62c9b53d5d5499f8853928854f8fc",
+    "theme.css": "bde2075bdd9b5af21a4c8aebf36eea1aeef4f72d5e3ccc794ad028450991a117"
+  },
+  "sources": {
+    "review.html": "43e6a14557b50709c1eda763bcd1650aef058d01d6882ff775a2ed407b5c1d8c",
+    "editor.html": "1a95cc63415417f021a07bf3d7eaff3ec8133d4b1bd1c0cc95b7651f6a040985",
+    "theme.css": "bde2075bdd9b5af21a4c8aebf36eea1aeef4f72d5e3ccc794ad028450991a117"
+  }
+}

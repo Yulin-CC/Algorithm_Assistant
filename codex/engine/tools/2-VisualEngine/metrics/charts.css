@@ -1,0 +1,102 @@
+.evDial{position:relative;display:grid;place-items:center}
+.evDial svg{width:min(92%,163px);height:auto;stroke:none}
+.evDial>div{position:absolute;top:58%;transform:translateY(-50%);font-size:12px}
+.evTick{position:absolute;right:calc(100% + 6px);transform:translateY(50%);color:var(--muted);font:11px Arial}
+.evMetric{display:flex;justify-content:center;gap:4px;position:relative;align-items:flex-end;flex:1;min-width:0}
+.evMetric>span{position:absolute;top:calc(100% + 7px);font:12px Arial;white-space:nowrap}
+.evColumn{display:flex;align-items:end;width:55%;max-width:46px;height:100%}
+.evColumn i{display:block;width:100%;border-radius:5px 5px 0 0;background:linear-gradient(to top,color-mix(in srgb,var(--series) 60%,white),var(--series))}
+.evColumn:hover i,.evColumn:focus i{background:var(--series)}
+.evColumn em{display:none;position:absolute;bottom:calc(var(--height) + 6px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--surface);border-radius:6px;font:12px Arial;padding:4px;white-space:nowrap;z-index:1}
+.evMetric:last-child em{left:auto;right:0;transform:none}
+.evColumn:is(:hover,:focus) em{display:block}
+.evMetricTable{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+.evMetricTable :is(td,th){padding:6px 9px;border-bottom:1px solid var(--chart-grid)}
+.evMetricTable :first-child:is(td,th){text-align:left}
+.evMetricTable th{background:var(--sidebar);font-weight:400;color:var(--muted)}
+@container(max-width:315px){.evMetric>span{font-size:10px}}
+.evBox{--series:var(--chart-sea)}
+.evMask{--series:var(--chart-mint)}
+.modelResults{min-width:0;container-type:inline-size;font-variant-numeric:tabular-nums}
+.modelStats{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0 22px 20px;margin-top:16px}
+.modelStats h3{display:flex;gap:8px;align-items:center;font-size:15px;margin:0 auto 0 0}
+.modelStats .statNumbers{grid-template-columns:repeat(var(--columns),minmax(0,1fr));margin:0;padding:15px 0;border:0;text-align:center;gap:12px 0;background:var(--chart-panel);border-radius:12px}
+.modelStats .evDial{container-type:inline-size}
+.modelStats .evDial+.evDial{border-left:1px solid var(--chart-grid)}
+.modelStats .evDial>div{white-space:nowrap;font-size:clamp(10px,10cqw,13px)}
+.modelStats .evDial b{font:600 clamp(13px,15cqw,25px)/1.3 Arial;color:var(--running);margin-bottom:3px}
+.modelStats h3 small{font-weight:400}
+.modelDataset{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px}
+.modelDataset label{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
+.modelDataset svg{color:var(--blue);width:17px;height:17px}
+#lib #modelSet{min-width:0;flex:1 1 230px;max-width:100%;width:0;text-overflow:ellipsis;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:9px;color:var(--ink);font-size:14px}
+.modelMeta{font-size:12px;color:var(--muted);padding:7px 0 15px;border-bottom:1px solid var(--chart-grid)}
+.modelCompare{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);align-items:center;gap:32px}
+.modelLegend{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:12px;margin-left:8px}
+.modelLegend:before{content:'';width:10px;height:10px;border-radius:3px;background:var(--series)}
+.modelPlot .evColumn{width:31%;max-width:36px}
+.modelPlot .evMetric:first-of-type em{left:0;transform:none}
+.modelStats .modelRecords{border-top:1px solid var(--chart-grid);padding-top:14px;margin-top:18px}
+.modelRecords summary{cursor:pointer;color:var(--ink);font-size:15px;font-weight:600}
+.modelRecords[open] summary{margin-bottom:12px}
+.modelSample{color:var(--attention);background:var(--attention-bg);border-radius:6px;padding:4px 8px;font-size:12px}
+.modelPlot{display:flex;position:relative;height:155px;margin:32px 0 32px 32px;background:repeating-linear-gradient(to top,var(--chart-grid) 0 1px,transparent 1px 25%);border-top:1px solid var(--chart-grid)}
+.modelHistory{overflow:auto}
+.modelHistory table{white-space:nowrap}
+.modelHistory :is(td,th){padding:10px 12px}
+.modelHistory th,.modelHistory .chosen{background:var(--hover)}
+.modelHistory button,#lib .modelFull{color:var(--blue);padding:0}
+#lib .modelFull{font-size:14px}
+.modelStats .modelControls{margin:0;padding:12px 0;border-bottom:1px solid var(--chart-grid)}
+.modelControls>button{color:var(--muted)}
+#lib .modelControls .active{color:var(--blue);background:var(--wash)}
+@container(max-width:740px){
+ .modelStats{padding:0 12px 14px}
+ .modelCompare{grid-template-columns:minmax(0,1fr);gap:8px}
+ .modelDataset{gap:8px}
+ .modelDataset label{margin-right:auto}
+ #lib #modelSet{order:1;flex-basis:100%}
+}
+@container(max-width:560px){
+ .modelStats .statNumbers{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .modelStats .statNumbers:has(>:nth-child(5)){grid-template-columns:repeat(6,minmax(0,1fr))}
+ .modelStats .statNumbers:has(>:nth-child(5)) .evDial{grid-column:span 2}
+ .modelStats .statNumbers:has(>:nth-child(5)) .evDial:nth-child(-n+2){grid-column:span 3}
+ .modelStats .evDial:nth-child(3){border:0}
+ .modelStats .evDial svg{width:min(92%,128px)}
+ .modelStats .evDial b{font-size:clamp(13px,15cqw,20px)}
+ .modelPlot .evMetric>span{font-size:10px}
+ .modelPlot .evMetric:last-child span{right:0}
+}
+.versionCompare{display:grid;gap:18px;min-width:0;container-type:inline-size;font-variant-numeric:tabular-nums}
+.comparePanel{padding:18px 22px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.versionCompare .comparePanel.libEmpty{margin:0;padding:36px 20px}.versionCompare .libEmpty p{line-height:1.7}
+.comparePanel h3{font-size:15px;margin:0}
+.comparePanel .modelControls{border-bottom:1px solid var(--line);padding-bottom:12px}
+.comparePicks{margin-top:16px}
+.comparePicks select{max-width:100%}
+#lib .compareChip{background:var(--sidebar);overflow-wrap:anywhere;white-space:normal}
+.compareChip:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--series);flex:none}
+.compareFilter{background:var(--sidebar);border-radius:10px;padding:12px 16px}
+.compareFilter summary{cursor:pointer;color:var(--ink);font-size:14px}
+.compareFilter summary span{color:var(--blue);margin-left:14px}
+.compareOptions label,.compareSource{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.compareOptions label{font-size:14px;color:var(--ink);cursor:pointer}
+.compareOptions>.row:last-child{margin-top:10px}
+.compareAvailability{margin:12px auto;display:flex;justify-content:space-between;gap:12px;max-width:490px;border-top:1px solid var(--line);padding-top:12px;text-align:left;overflow-wrap:anywhere}
+.compareScroll{overflow-x:auto}
+.versionCompare .modelPlot{height:190px;margin:38px 12px 32px 36px}
+.versionCompare .evMetric{padding:0 5px}
+.versionCompare .evColumn{min-width:0;flex:1}
+.compareDelta{display:inline-block;min-width:55px;margin-left:8px;font-size:12px;color:var(--muted)}
+.compareDelta.gain{color:var(--success)}
+.compareDelta.loss{color:var(--danger)}
+.comparePanel .modelRecords{border-top:1px solid var(--line);padding-top:14px}
+.comparePanel h4{overflow-wrap:anywhere;font-size:14px;color:var(--ink)}
+@container(max-width:650px){
+ .comparePanel{padding:14px}
+ .comparePanel .compareDelta{display:block}
+ .comparePanel .modelHistory :is(td,th){padding:7px}
+ .comparePanel .stats-title .push{margin-left:0}
+ .comparePanel .modelLegend{margin-left:0}
+}

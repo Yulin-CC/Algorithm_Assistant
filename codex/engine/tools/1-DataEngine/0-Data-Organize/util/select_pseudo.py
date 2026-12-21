@@ -35,6 +35,9 @@ def inspect_image(root, image):
             raise ValueError(f"异常对象 {index}")
         if shape.get("description") != "pseudo":
             continue
+        flags = shape.get("flags")
+        if isinstance(flags, dict) and flags.get("human_class_confirmed") is True:
+            continue
         points = shape.get("points")
         label = shape.get("label")
         if not isinstance(label, str) or not label.strip() or shape.get("shape_type") != "rectangle":

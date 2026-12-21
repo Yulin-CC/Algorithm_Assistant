@@ -98,12 +98,43 @@ def main(args):
             if key not in candidates or key in done or any(record.get(k) != v for k, v in candidates[key].items()) or record["decision"] not in ("keep", "reject", "unsure"):
                 raise ValueError("结果与候选冲突")
             done[key] = record
-    if args.action == "export":
-        if not args.approved or len(done) != len(candidates):
-            raise ValueError("需要完整审核和人工批准的 ID 清单")
-        approved = set(args.approved.read_text(encoding="utf-8-sig").split())
-        if not approved or not approved <= {k for k in done if done[k]["decision"] == "reject"}:
-            raise ValueError("清单只能包含已判误检的 ID")
+    visual = args.action in ("visual", "finalize")
+    decisions = {}
+    if visual:
+        if len(done) != len(candidates):
+            raise ValueError("先完成全部模型审核，未完成项不能进入最终复核")
+        counts = Counter(row["decision"] for row in done.values())
+        if (json.loads((out / "review.json").read_text(encoding="utf8")) !=
+                dict(total=len(done), pending=0, **counts) or
+                any(not isinstance(r.get("reason"), str) or not r["reason"].strip() for r in done.values())):
+            raise ValueError("请核对清洗报告、逐框判定及理由")
+        sys.path.insert(0, str(ENGINE / "tools/2-VisualEngine"))
+        from visual_engine import Review, serve
+        session = Review(root, list(done.values()), out / "visual", inputs, demo=cfg.get("demo") is True)
+        if args.action == "visual":
+            if getattr(args, "compact", False):
+                serve(session, not args.no_browser)
+            else:
+                from studio import launch
+                launch(session, not args.no_browser)
+            return
+        if session.state["complete"] is not True:
+            raise ValueError("尚未人工确认完成")
+        decisions = session.state["choices"]
+        approved = {k for k, v in decisions.items() if v["action"] == "remove"}
+    if args.action in ("export", "finalize"):
+        if not visual:
+            if not args.approved or len(done) != len(candidates):
+                raise ValueError("需要完整审核和人工批准的 ID 清单")
+            approved = set(args.approved.read_text(encoding="utf-8-sig").split())
+            if not approved or not approved <= {k for k in done if done[k]["decision"] == "reject"}:
+                raise ValueError("清单只能包含已判误检的 ID")
+        edits = {}
+        for key, choice in decisions.items():
+            item = candidates[key]
+            image = Path(item["image"])
+            label = image.parent.parent / "jsons-bbox" / image.with_suffix(".json").name
+            edits.setdefault(label.as_posix(), {})[item["index"]] = choice
         drops = {}
         for key in approved:
             item = candidates[key]
@@ -120,9 +151,23 @@ def main(args):
             shutil.copyfile(root / name, target)
             if digest(target) != expected:
                 raise ValueError("复制期间源文件发生变化")
-            if name in drops:
+            if name in drops or name in edits:
                 doc = json.loads(target.read_text(encoding="utf-8-sig"))
-                doc["shapes"] = [v for i, v in enumerate(doc["shapes"]) if i not in drops[name]]
+                for index, choice in edits.get(name, {}).items():
+                    shape = doc["shapes"][index]
+                    if shape.get("description") != "pseudo":
+                        raise ValueError("拒绝改写非伪框")
+                    if choice["action"] == "remove":
+                        continue
+                    if shape.get("flags") is None:
+                        shape["flags"] = {}
+                    flags = shape.setdefault("flags", {})
+                    if choice["action"] == "revise":
+                        x, y, right, bottom = choice["xyxy"]
+                        shape["points"] = [[x, y], [right, bottom]]
+                        flags["human_revised"] = True
+                    flags["human_class_confirmed"] = True
+                doc["shapes"] = [v for i, v in enumerate(doc["shapes"]) if i not in drops.get(name, ())]
                 target.write_text(dump(doc), encoding="utf8")
         (stage / "train.txt").write_text("".join("./" + n + "\n" for n in files
                                                    if Path(n).parent.name == "images"), encoding="utf8")
@@ -171,9 +216,11 @@ def main(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("config", type=Path)
-    parser.add_argument("action", choices=("scan", "review", "export"))
+    parser.add_argument("action", choices=("scan", "review", "export", "visual", "finalize"))
     parser.add_argument("--limit", type=int)
     parser.add_argument("--allow-send", action="store_true")
+    parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--compact", action="store_true", help="使用旧版简易审阅界面")
     parser.add_argument("--approved", type=Path)
     try:
         raise SystemExit(main(parser.parse_args()))

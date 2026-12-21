@@ -99,3 +99,11 @@ py -3 assistant.py audit $sample --classes 2
 ## 数据工程
 
 [整理多源数据](engine/workflows/organize-merge/WORKFLOW.md) · [按类别审核伪框](engine/workflows/clean-class/WORKFLOW.md)。首次使用先安装 engine/requirements.txt 中的 PyYAML、Pillow。审核需指定服务并确认发送范围，导出只写新副本。
+
+## VisualEngine 本地可视化
+
+[操作指南](engine/tools/2-VisualEngine/GUIDE.md) · [示例报告](engine/tools/2-VisualEngine/metrics/demo.json)
+
+在 codex 目录运行 `python engine/tools/2-VisualEngine/visual_engine.py --metrics` 查看演示，点「打开 JSON」载入本地指标。支持检测框与掩膜、开集与闭集，以及相同测试快照下的多版本对比。也可直接在浏览器中打开 `engine/tools/2-VisualEngine/metrics/index.html`。
+
+类别清洗完成后，使用 `visual` 逐框复核或修订，锁定人工决定后用 `finalize` 导出副本。原图和原标注保持不变。

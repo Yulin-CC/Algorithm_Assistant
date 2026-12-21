@@ -1,0 +1,147 @@
+{
+  "demo": true,
+  "reports": [
+    {
+      "model": "Atlas v1",
+      "protocol": "closed",
+      "dataset": "车间零件检测集",
+      "batch": "闭集批次甲",
+      "snapshot": "demo-cs-a",
+      "total": 1280,
+      "created": "2026-11-02T09:15:00Z",
+      "metrics": {
+        "B": {
+          "P": 0.812,
+          "R": 0.786,
+          "mAP50": 0.804,
+          "mAP50-95": 0.621
+        },
+        "M": {
+          "P": 0.798,
+          "R": 0.771,
+          "mAP50": 0.783,
+          "mAP50-95": 0.584
+        }
+      }
+    },
+    {
+      "model": "Atlas v1",
+      "protocol": "closed",
+      "dataset": "产线外观缺陷集",
+      "batch": "闭集批次乙",
+      "snapshot": "demo-cs-b",
+      "total": 960,
+      "created": "2026-11-03T14:40:00Z",
+      "metrics": {
+        "B": {
+          "P": 0.764,
+          "R": 0.731,
+          "mAP50": 0.742,
+          "mAP50-95": 0.538
+        },
+        "M": {
+          "P": 0.741,
+          "R": 0.709,
+          "mAP50": 0.718,
+          "mAP50-95": 0.506
+        }
+      }
+    },
+    {
+      "model": "Atlas v1",
+      "protocol": "open",
+      "dataset": "未知类别开放评测集",
+      "batch": "开集批次丙",
+      "snapshot": "demo-os-c",
+      "total": 540,
+      "created": "2026-11-04T08:05:00Z",
+      "metrics": {
+        "B": {
+          "AP": 0.412,
+          "AP50": 0.583,
+          "APr": 0.327,
+          "APc": 0.451,
+          "APf": 0.386
+        },
+        "M": {
+          "AP": 0.381,
+          "AP50": 0.552,
+          "APr": 0.294,
+          "APc": 0.423,
+          "APf": 0.348
+        }
+      }
+    },
+    {
+      "model": "Atlas v2",
+      "protocol": "closed",
+      "dataset": "车间零件检测集",
+      "batch": "闭集批次甲",
+      "snapshot": "demo-cs-a",
+      "total": 1280,
+      "created": "2026-12-08T10:22:00Z",
+      "metrics": {
+        "B": {
+          "P": 0.846,
+          "R": 0.809,
+          "mAP50": 0.837,
+          "mAP50-95": 0.654
+        },
+        "M": {
+          "P": 0.831,
+          "R": 0.798,
+          "mAP50": 0.814,
+          "mAP50-95": 0.612
+        }
+      }
+    },
+    {
+      "model": "Atlas v2",
+      "protocol": "closed",
+      "dataset": "产线外观缺陷集",
+      "batch": "闭集批次乙",
+      "snapshot": "demo-cs-b",
+      "total": 960,
+      "created": "2026-12-09T16:18:00Z",
+      "metrics": {
+        "B": {
+          "P": 0.781,
+          "R": 0.714,
+          "mAP50": 0.758,
+          "mAP50-95": 0.557
+        },
+        "M": {
+          "P": 0.769,
+          "R": 0.728,
+          "mAP50": 0.749,
+          "mAP50-95": 0.529
+        }
+      }
+    },
+    {
+      "model": "Atlas v2",
+      "protocol": "open",
+      "dataset": "未知类别开放评测集",
+      "batch": "开集批次丙",
+      "snapshot": "demo-os-c",
+      "total": 540,
+      "created": "2026-12-10T11:47:00Z",
+      "metrics": {
+        "B": {
+          "AP": 0.438,
+          "AP50": 0.607,
+          "APr": 0.351,
+          "APc": 0.476,
+          "APf": 0.409
+        },
+        "M": {
+          "AP": 0.396,
+          "AP50": 0.568,
+          "APr": -1,
+          "APc": 0.441,
+          "APf": 0.337
+        }
+      }
+    }
+  ]
+}
