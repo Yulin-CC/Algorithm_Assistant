@@ -16,6 +16,26 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ReviewTest(unittest.TestCase):
+    def test_platform_review(self):
+        spec = importlib.util.spec_from_file_location("platform_check", ROOT / "engine/workflows/clean-class/check_platform.py")
+        check = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(check)
+        plan = dict(steps=["clean"], auditModel="test", affected=1, candidates=1)
+        job = dict(state="已完成", unresolved=0, done=1, total=1, keep=0, reject=0, unsure=1)
+        row = dict(image="images/a.jpg", index=0, label="plane", bbox=[1,2,3,4], decision="unsure", reason="遮挡")
+        item = dict(row, name="a.jpg", box=row["bbox"], status="pending")
+        page = dict(items=[item], report=True)
+        def verify(p=plan, j=job, rows=None, view=page):
+            return check.verify(p, j, [row] if rows is None else rows, view, "test")
+        self.assertEqual(verify()["review"], {"pending": 1})
+        self.assertEqual(verify(view=dict(page, items=[dict(item, status="keep")]))["decisions"], {"unsure": 1})
+        for case in [dict(rows=[]), dict(j=dict(job, unresolved=1)), dict(p=dict(plan, auditModel="other")),
+                     dict(j=dict(job, keep=1)), dict(view=dict(page, report=False)),
+                     dict(view=dict(page, items=[dict(item, box=[0,2,3,4])])),
+                     dict(p=dict(plan, candidates=2), rows=[row, row]), dict(rows=[dict(row, reason="")])]:
+            with self.subTest(case=case), self.assertRaises(ValueError):
+                verify(**case)
+
     def test_roundtrip(self):
         spec = importlib.util.spec_from_file_location("clean", ROOT / "engine/workflows/clean-class/run.py")
         flow = importlib.util.module_from_spec(spec)
@@ -30,7 +50,8 @@ class ReviewTest(unittest.TestCase):
             box = dict(label="car", description="pseudo", shape_type="rectangle", points=[[3, 3], [25, 25]])
             gold = dict(box, description="")
             source = base / "dataset/jsons-bbox/a.json"
-            shapes = [gold, box, box, box, dict(box, label="bus")]
+            verified = dict(box, flags={"human_class_confirmed": True})
+            shapes = [gold, box, box, box, verified, dict(box, label="bus")]
             original = json.dumps(dict(shapes=shapes))
             source.write_text(original)
             (base / "train.txt").write_text("images/a.jpg")
@@ -44,6 +65,7 @@ class ReviewTest(unittest.TestCase):
                 flow.main(args)
             args.allow_send = True
             replies = ["bad"] + [json.dumps(dict(decision=d, reason="fixture")) for d in ("keep","reject","unsure")]
+            replies[-1] = "```json\n" + replies[-1] + "\n```"
             with patch.object(flow.VLLMClient, "describe_image", side_effect=replies) as ask:
                 args.limit = 2
                 self.assertEqual(flow.main(args), 1)
@@ -65,6 +87,6 @@ class ReviewTest(unittest.TestCase):
             flow.main(args)
             self.assertEqual(source.read_text(), original)
             copy = base / "run/copy/jsons-bbox/a.json"
-            self.assertEqual(json.loads(copy.read_bytes())["shapes"], [gold, box, box, shapes[-1]])
+            self.assertEqual(json.loads(copy.read_bytes())["shapes"], [gold, box, box, verified, shapes[-1]])
             with self.assertRaises(ValueError):
                 flow.main(args)

@@ -1,0 +1,47 @@
+{
+  "question": "合成演练。单类小目标验证集上，增加目标曝光能否改善召回且不显著损害精度？",
+  "seeds": [7, 17, 27],
+  "fixed": {
+    "dataset": "synthetic-v1",
+    "split": "val-small-only",
+    "truth": "boxes-v1",
+    "protocol": "one-to-one-v1",
+    "code": "demo-v1",
+    "weights": "demo-init",
+    "preprocess": "640-letterbox",
+    "steps": 1000,
+    "seed": 7,
+    "iou": 0.5,
+    "confidence": 0.25
+  },
+  "baseline": {
+    "crop": false,
+    "oversample": 1
+  },
+  "proposals": [
+    {
+      "id": "crop",
+      "author": "hypothesis",
+      "hypothesis": "训练时随机保留宽高各75%的窗口再缩放，保留空窗，可能提升小目标召回。",
+      "evidence": "合成假设。等比例放大约4/3倍，效果未测。",
+      "factor": "crop",
+      "value": true,
+      "reviewer": "sampling",
+      "objection": "窗口可能截断目标、损失上下文。记录截断率并用完整验证图检查误检。",
+      "falsifier": "三组配对种子平均召回增益小于2个百分点或平均精度损失超过1个百分点。",
+      "decision": "保留单变量对照，裁切比例指边长，固定裁切概率为1。"
+    },
+    {
+      "id": "sample",
+      "author": "sampling",
+      "hypothesis": "含目标训练图采样权重翻倍能增加正例曝光。",
+      "evidence": "合成假设。需记录不同图像数与重复曝光次数。",
+      "factor": "oversample",
+      "value": 2,
+      "reviewer": "hypothesis",
+      "objection": "重复曝光可能只提高训练集成绩。另查训练与验证差距。",
+      "falsifier": "三组配对种子平均召回增益小于2个百分点或平均精度损失超过1个百分点。",
+      "decision": "保留单变量对照，固定总步数，暂不组合裁切。"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+[agents]
+# 包含母智能体。运行端可进一步限制并发。
+max_threads = 4
+max_depth = 1

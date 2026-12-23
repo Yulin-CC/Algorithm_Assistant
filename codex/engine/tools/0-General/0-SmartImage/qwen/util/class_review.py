@@ -22,7 +22,11 @@ def review(client, image, row, prompt, ratio, target):
     patch.thumbnail((1280, 1280))
     patch.save(target)
     raw = client.describe_image(str(target), prompt, temperature=0, max_tokens=160)
-    data = json.loads(raw)
+    payload = raw.strip()
+    lines = payload.splitlines()
+    if len(lines) >= 3 and lines[0].lower() in ("```json", "```") and lines[-1] == "```":
+        payload = "\n".join(lines[1:-1])
+    data = json.loads(payload)
     if not isinstance(data, dict) or data.get("decision") not in ("keep", "reject", "unsure"):
         raise ValueError("模型判定无效")
     if not isinstance(data.get("reason"), str) or not data["reason"].strip():

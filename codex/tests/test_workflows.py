@@ -17,6 +17,34 @@ NODE = ROOT / "engine/tools/1-DataEngine/0-Data-Organize/util/select_pseudo.py"
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_personal_lifecycle(self):
+        from assistant import personal
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "codex"
+            marker = root / "workarea/personal.enabled"
+            marker.parent.mkdir(parents=True)
+            asset = root.parent / "personal/habits.md"
+            asset.parent.mkdir()
+            asset.write_text("## 示例\n旧值\n## 其他\n隐藏", encoding="utf8")
+            with self.assertRaises(ValueError):
+                personal(root)
+            marker.write_text("v1")
+            self.assertEqual(personal(root), "示例\n其他")
+            self.assertEqual(personal(root, "示例"), "## 示例\n旧值")
+            asset.write_text("## 示例\n新值\n## 其他\n隐藏", encoding="utf8")
+            self.assertEqual(personal(root, "示例"), "## 示例\n新值")
+            moved = root.parent / "迁移"
+            shutil.copytree(asset.parent, moved / "personal")
+            shutil.copytree(root, moved / "codex")
+            self.assertEqual(personal(moved / "codex", "示例"), personal(root, "示例"))
+            asset.write_text("## 其他\n隐藏", encoding="utf8")
+            with self.assertRaises(ValueError):
+                personal(root, "示例")
+            asset.unlink()
+            with self.assertRaises(ValueError):
+                personal(root)
+
     def test_links(self):
         base = ROOT / "engine/workflows"
         index = base / "README.md"
@@ -63,7 +91,10 @@ class WorkflowTests(unittest.TestCase):
 
     def test_knowledge_boundaries(self):
         base = ROOT / ".agents/capabilities"
-        self.assertEqual(len(list(base.glob("*/*/CAPABILITY.md"))), 11)
+        self.assertEqual(len(list(base.glob("*/*/CAPABILITY.md"))), 16)
+        for name in ("management/agent_dispatch", "management/cursor_dispatch", "infrastructure/platform_view"):
+            self.assertTrue((base / name / "CAPABILITY.md").is_file())
+        self.assertTrue((base / "management/personal/CAPABILITY.md").is_file())
         cards = ROOT / "engine/workflows"
         self.assertFalse(list(cards.glob("*/*/WORKFLOW.md")))
         self.assertEqual({p.parent.name for p in cards.glob("*/WORKFLOW.md")}, {"organize-merge", "clean-class"})
@@ -71,10 +102,20 @@ class WorkflowTests(unittest.TestCase):
             self.assertRegex(path.parent.name, r"^(organize|annotate|clean)-[a-z_]+$")
             if "DETAILS.md" in path.read_text(encoding="utf8"):
                 self.assertTrue(path.with_name("DETAILS.md").is_file(), path)
-        for folder in ("1-DataEngine", "0-General/0-SmartImage"):
+        for folder in ("1-DataEngine", "0-General/0-SmartImage", "2-VisualEngine"):
             guide = ROOT / "engine/tools" / folder / "GUIDE.md"
             for target in re.findall(r"\]\(([^)#]+)\)", guide.read_text(encoding="utf8")):
                 self.assertTrue((guide.parent / target).is_file(), target)
+
+    def test_library_route_and_privacy(self):
+        route = ".agents/capabilities/management/library/CAPABILITY.md"
+        entry = (ROOT / "AGENTS.md").read_text(encoding="utf8")
+        self.assertIn(f"]({route})", entry)
+        card = (ROOT / route).read_text(encoding="utf8")
+        for required in ("../personal/library.md", "search_docs", "get_database_row",
+                         "get_block", "默认只读", "不全空间搜索", "不补建"):
+            self.assertIn(required, card)
+        self.assertNotIn("wolai.com/", card + entry)
 
     def test_environment_manual(self):
         base = ROOT / ".agents/capabilities/infrastructure"

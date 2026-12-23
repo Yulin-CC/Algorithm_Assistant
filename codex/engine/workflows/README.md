@@ -10,4 +10,6 @@
 
 整理、标注、清洗分别使用 organize-、annotate-、clean-。成熟的业务流程才建立目录。业务配置留在工单，源文件只读。配准、切片和补掩码依赖按目标仓核实。
 
+矩形框人工复核可使用 [VisualEngine](../tools/2-VisualEngine/GUIDE.md)，类别清洗按操作卡的 visual 和 finalize 两步交接。
+
 清洗资源：[类别提示词](clean-class/prompt.md) · [配置模板](clean-class/config.yaml) · [运行入口](clean-class/run.py)

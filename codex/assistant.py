@@ -5,6 +5,7 @@ import json
 import math
 from pathlib import Path
 import re
+import sys
 
 ROOT = Path(__file__).resolve().parent
 
@@ -121,10 +122,30 @@ def audit(root, classes=None):
     return dict(images=len(files), boxes=boxes, empty=empty, issues=len(errors), examples=errors[:30])
 
 
+def personal(root, section=None):
+    marker = root / "workarea/personal.enabled"
+    if not marker.is_file() or marker.read_text(encoding="utf8").strip() != "v1":
+        raise ValueError("本端未启用个人中心")
+    path = root.parent / "personal/habits.md"
+    if path.resolve() != path.absolute() or not path.is_file():
+        raise ValueError("个人偏好缺失或路径重定向")
+    parts = re.split(r"^##[ \t]+(.+)$", path.read_text(encoding="utf-8-sig"), flags=re.M)
+    titles = [name.strip() for name in parts[1::2]]
+    if not titles or len(set(titles)) != len(titles):
+        raise ValueError("偏好章节缺失或重名")
+    if section is None:
+        return "\n".join(titles)
+    if section not in titles:
+        raise ValueError("未找到指定章节")
+    return "## " + section + "\n" + parts[2 + titles.index(section) * 2].strip()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("init", help="初始化空白地图，保留已有配置")
+    profile = commands.add_parser("personal", help="只读列出个人偏好章节")
+    profile.add_argument("--section", help="仅显示指定二级标题及正文")
     maps = commands.add_parser("map", help="查看地图或重新生成环境索引")
     maps.add_argument("mode", choices=["list", "render", "refresh"])
     maps.add_argument("host", nargs="?")
@@ -136,6 +157,11 @@ def main():
     check.add_argument("--classes", type=int)
     args = parser.parse_args()
     try:
+        if args.action == "personal":
+            if sys.platform == "win32" and not sys.stdout.isatty():
+                sys.stdout.reconfigure(encoding="utf-8")
+            print(personal(ROOT, args.section))
+            return 0
         if args.action == "map":
             if args.mode == "refresh":
                 from engine.map_refresh import refresh

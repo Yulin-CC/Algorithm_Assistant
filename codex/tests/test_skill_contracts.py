@@ -17,6 +17,31 @@ def skill(name):
 
 
 class SkillContracts(unittest.TestCase):
+    def test_native_dispatch(self):
+        routes = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        card = ROOT / ".agents/capabilities/management/agent_dispatch/CAPABILITY.md"
+        self.assertIn(card.relative_to(ROOT).as_posix(), routes)
+        self.assertIn("cursor_dispatch/CAPABILITY.md", routes)
+        body = card.read_text(encoding="utf-8")
+        for role in ("explorer", "worker", "vision_reviewer"):
+            self.assertIn(role, body)
+
+    def test_native_agent_config(self):
+        try:
+            import tomllib
+        except ImportError:
+            self.skipTest("TOML 校验需要 Python 3.11+")
+        base = ROOT / ".codex"
+        config = tomllib.loads((base / "config.toml").read_text(encoding="utf-8"))
+        self.assertEqual(config["agents"], {"max_depth": 1, "max_threads": 4})
+        path = base / "agents/vision_reviewer.toml"
+        agent = tomllib.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(agent["name"], path.stem)
+        self.assertNotIn("sandbox_mode", agent)
+        self.assertIn("只读", agent["developer_instructions"])
+        self.assertTrue(agent["description"].strip())
+        self.assertIn("agent_dispatch/CAPABILITY.md", agent["developer_instructions"])
+
     def test_routes_and_references(self):
         routes = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
         for folder in SKILLS.iterdir():
