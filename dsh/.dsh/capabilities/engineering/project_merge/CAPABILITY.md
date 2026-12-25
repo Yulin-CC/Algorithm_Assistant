@@ -37,7 +37,7 @@
     - `.dsh/capabilities/engineering/setup_demo/CAPABILITY.md` — `0-Agent-demo` 三槽、训练票的 `config/` 与 `data/`、工作区指导 `0-Agent-demo/SKILL.md`。整理项目时必读，写法不在本卡
     - `.dsh/standards/documentation/readme.md` — 新 README 结构与排版
     - `.dsh/standards/python/script.md` — `0-QuickStart/scripts/*.py` 文件头与代码风格
-    - `engine/workflows/experiment-train_eval_infer/WORKFLOW.md` — 建完目录之后才用来开训 / 验证 / 推理
+    - `engine/tools/references/experiment-train_eval_infer.md` — 建完目录之后才用来开训 / 验证 / 推理
   - **原则**：先读懂再动手；保留上游核心代码目录不动；根目录 loose 文件仅保留 **`README.md`** 与 **`.gitignore`**（安装用符号链接在 clone 后按 README 创建，**不提交**到仓库）。
 
 ---
@@ -127,7 +127,7 @@
 
   QuickStart 入口就绪后，**先 Read** `.dsh/capabilities/engineering/setup_demo/CAPABILITY.md`，按它建立 `0-Agent-demo`，并按它的 [§5] 写工作区指导。用户说「整理一下项目」「合并项目」「整理项目结构」时，这一步不能跳。目录、训练票、`config/`、`data/`、`0-Agent-demo/SKILL.md` 的写法不在本卡展开。README 没写清的步骤不要写进指导文件。
 
-  - **注意**：本步不替用户开训。票建好之后，开训 / 验证 / 推理再读 `engine/workflows/experiment-train_eval_infer/WORKFLOW.md`。
+  - **注意**：本步不替用户开训。票建好之后，开训 / 验证 / 推理再读 `engine/tools/references/experiment-train_eval_infer.md`。
 
 
 ## 3 新建 `z-others` 并归档根目录文件

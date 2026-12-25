@@ -23,7 +23,7 @@ description: >-
 ## 2 决策与操作卡
 
   - 判断读 `.cursor/skills/vision-train/SKILL.md`。确认 Customer 前不得开跑。派工须写明工作区「已齐」或「已构建」；没有这句，或盘上对不上，停回组长。不向用户再问构建或跳过，不自己建槽。
-  - 已有三槽运行读 `engine/workflows/experiment-train_eval_infer/WORKFLOW.md`；新训或续训读 `engine/workflows/experiment-train/WORKFLOW.md`。YOLOE 一轮写在槽内票目录，不要在槽根补 `customer/`，也不要把超参写回 `data/train_colorcar.yaml`。
+  - 已有三槽运行读 `engine/tools/references/experiment-train_eval_infer.md`；新训或续训读 `engine/tools/references/experiment-train.md`。YOLOE 一轮写在槽内票目录，不要在槽根补 `customer/`，也不要把超参写回 `data/train_colorcar.yaml`。
   - 建三槽、写 `0-Agent-demo/SKILL.md` 归运维（`setup_demo` 操作卡）。本工种不建槽。缺了交回组长派运维。
   - 派工写明源码适配时，改读 `.cursor/capabilities/engineering/source_adapt/CAPABILITY.md`。不进三槽，不开训。没写仓库、上游 commit、功能名、成功标准就停回组长。
   - SSH：`.cursor/skills/tool-remote_link/util/rssh.ps1`。缺 Python 环境停回组长，按常驻规则「交接」办。

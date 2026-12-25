@@ -149,8 +149,14 @@ def operate(root,mode,key,v=None,evidence=None):
             local_root = platform
         if version(v) >= (3,0,0) and local_root == root:
             require(mode in ('diff','check'), '请先迁移到本端智能体目录并核对链接')
-    if mode == 'check' and key == 'flat-workflows' and root.name == 'codex':
-        if (root/'engine/workflows/clean-class/run.py').is_file() and not (root/'engine/workflows/dataset-merge').exists():
+    if mode == 'check' and key == 'flat-workflows':
+        workflows = root / 'engine/workflows'
+        required = ('organize-merge/WORKFLOW.md', 'organize-merge/DETAILS.md',
+                    'clean-class/WORKFLOW.md', 'clean-class/run.py',
+                    'clean-class/config.yaml', 'clean-class/prompt.md')
+        if (all((workflows / path).is_file() for path in required)
+                and (root / 'engine/tools/0-General/0-SmartImage/qwen/util/class_review.py').is_file()
+                and not (workflows / 'dataset-merge').exists()):
             print(root.name, key, '本端已迁移到数据业务流程，旧九卡包仅供对照')
             return
     if mode == 'check' and key in ('business-workflows','workflow-cards'):

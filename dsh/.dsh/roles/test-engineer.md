@@ -22,7 +22,7 @@
   - **落盘名**：训练工作目录用工程名；测试 `repro/` 用 `[ChangeDetect]-SAMCD_<任务>-<yymm>-vX.Y.Z/`。票的 `0-results/` 只留指标与报告。
   - **新版本对比**：测新版本时，上一版用**同一套** Testdir 和客诉再跑一遍。预测目录按版本分开。指标表并排新旧。写报告时才定档。派工没写上一版、或盘上对不上该权重：停回组长，不猜邻近版本，不编 `latest`。用户这轮明说只测新版、或没有上一版，才跳过对照。
   - `label_grade` 挖负样本、改预标：归数据工程师，不在本棒挪 `A/` `B/` 或改正式标注。
-  - `engine/workflows/annotation-gt_rectify/WORKFLOW.md`：检测框真/假误检与弱标签。须用户确认后交回组长派数据工程师。变化检测 png 掩膜不套这套。
+  - `engine/tools/references/annotation-gt_rectify.md`：检测框真/假误检与弱标签。须用户确认后交回组长派数据工程师。变化检测 png 掩膜不套这套。
 
 ## 3 测试目录
 
@@ -49,9 +49,9 @@
 
 ## 4 必读入口
 
-  - `engine/workflows/experiment-train_eval_infer/WORKFLOW.md`（`_demo_eval` / `_demo_infer`）
+  - `engine/tools/references/experiment-train_eval_infer.md`（`_demo_eval` / `_demo_infer`）
   - `engine/tools/0-General/0-SmartImage/GUIDE.md`（可视化：`analysis.py --pred`，省略 `--gt`。`wrong` 是误检，变化检测有 `repro/<版本>/draft/miss/` 才计漏检）
-  - `engine/workflows/annotation-gt_rectify/WORKFLOW.md`（检测框真/假误检、弱标签；旁路）
+  - `engine/tools/references/annotation-gt_rectify.md`（检测框真/假误检、弱标签；旁路）
   - SSH：`.dsh/capabilities/infrastructure/remote_transfer/CAPABILITY.md`。缺 Python 环境按`AGENTS.md`「交接」停回组长。派工里的工作区结论（已齐 / 已构建）照单执行；没有这句，或盘上对不上，停回组长，不自己建槽。建槽交回组长派运维。
 
 ## 5 禁止

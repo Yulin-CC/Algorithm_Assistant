@@ -50,7 +50,7 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 | 要做的事 | 走哪个 |
 | --- | --- |
 | 预标（文本提示出框/掩膜） | `engine/tools/1-DataEngine/GUIDE.md` 的 sam3 叶 |
-| 训练 / 推理 | `engine/workflows/experiment-train_eval_infer/WORKFLOW.md` |
+| 训练 / 推理 | `engine/tools/references/experiment-train_eval_infer.md` |
 
 ## 7 参考
 

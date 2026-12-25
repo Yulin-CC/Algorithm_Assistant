@@ -37,7 +37,7 @@
 ## 0 何时读
 
   - **触发**：建立 Agent-demo、补三槽、写算法仓 `0-Agent-demo/SKILL.md`，或 `standard-project-merge` 做到 QuickStart 之后。用户说「整理一下项目」「合并项目」「整理项目结构」时，合并技能必须先来读本卡。
-  - **不在这里**：开训、验证、推理走 `engine/workflows/experiment-train_eval_infer/WORKFLOW.md`。YOLOE 开集的数据文件名走该技能 [§3.1]，不在本卡展开。工作区指导的写法在 [§5]。
+  - **不在这里**：开训、验证、推理走 `engine/tools/references/experiment-train_eval_infer.md`。YOLOE 开集的数据文件名走该技能 [§3.1]，不在本卡展开。工作区指导的写法在 [§5]。
   - **原则**：三个槽都建，即使本仓库暂时只有推理。本步只建票、写文件、映射入口。
 
 ---

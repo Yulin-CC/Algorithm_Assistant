@@ -58,7 +58,7 @@ class SkillContracts(unittest.TestCase):
             index = (base / "README.md").read_text(encoding="utf-8")
             for path in base.rglob("*.md"):
                 if path.name == "WORKFLOW.md":
-                    self.assertRegex(path.parent.name, r"^(annotation|dataset|experiment)-[a-z_]+$")
+                    self.assertRegex(path.parent.name, r"^(organize|annotate|clean)-[a-z0-9_-]+$")
                     self.assertEqual(path.parent.parent, base)
                 if path.name not in ("README.md", "DETAILS.md"):
                     self.assertIn(path.relative_to(base).as_posix(), index)
@@ -74,18 +74,18 @@ class SkillContracts(unittest.TestCase):
 
     def test_routes_by_intent(self):
         for name, target in [
-            ("vision-annotation", "engine/workflows/annotation-pseudo_label_verify/WORKFLOW.md"),
-            ("tool-annotation", "engine/workflows/annotation-box_relabel/WORKFLOW.md"),
-            ("agent-pyramidlabel", "engine/workflows/annotation-pyramid_label/WORKFLOW.md"),
-            ("standard-dataset_merge", "engine/workflows/dataset-merge/WORKFLOW.md"),
+            ("vision-annotation", "engine/workflows/clean-class/WORKFLOW.md"),
+            ("tool-annotation", "engine/tools/references/annotation-box_relabel.md"),
+            ("agent-pyramidlabel", "engine/tools/references/annotation-pyramid_label.md"),
+            ("standard-dataset_merge", "engine/workflows/organize-merge/WORKFLOW.md"),
             ("standard-project_agentdemo", ".cursor/capabilities/engineering/setup_demo/CAPABILITY.md"),
-            ("agent-auto_demo", "engine/workflows/experiment-train_eval_infer/WORKFLOW.md"),
+            ("agent-auto_demo", "engine/tools/references/experiment-train_eval_infer.md"),
             ("agent-sync", ".cursor/capabilities/management/assistant_sync/CAPABILITY.md"),
         ]:
             route = skill(name) if name.startswith("vision-") else self.alias(name)
             self.assertIn(target, route)
-        self.assertNotIn("box_relabel/", self.alias("agent-pyramidlabel"))
-        self.assertNotIn("train_eval_infer/", self.alias("standard-project_agentdemo"))
+        self.assertNotIn("box_relabel.md", self.alias("agent-pyramidlabel"))
+        self.assertNotIn("train_eval_infer.md", self.alias("standard-project_agentdemo"))
 
     def test_direct_routes(self):
         routes = ROUTES.read_text(encoding="utf-8")

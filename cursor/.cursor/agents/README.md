@@ -14,7 +14,7 @@
 ## 选路示例
 
 - 「YOLOE val 的目录长什么样」只查 [验证规范](../standards/dataset/yoloe-val.md)。
-- 「合并多个验证集」由数据工程师选择 [数据合并](../../engine/workflows/dataset-merge/WORKFLOW.md)。
-- 「只看伪标类别是否正确」由数据工程师选择 [逐框审核](../../engine/workflows/annotation-pseudo_label_verify/WORKFLOW.md)。人工移动裁图换类别另走 [人工改类](../../engine/workflows/annotation-box_relabel/WORKFLOW.md)。
+- 「合并多个验证集」由数据工程师选择 [数据合并](../../engine/workflows/organize-merge/WORKFLOW.md)。
+- 「只看伪标类别是否正确」由数据工程师选择 [逐框审核](../../engine/workflows/clean-class/WORKFLOW.md)。人工移动裁图换类别另走 [人工改类](../../engine/tools/references/annotation-box_relabel.md)。
 
 旧名称见常驻规则「规范与操作卡」。规范归 [standards](../standards/README.md)，编排归 [workflows](../../engine/workflows/README.md)。跨机脚本保留 [tool-remote_link](../skills/tool-remote_link/SKILL.md)。

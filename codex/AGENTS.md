@@ -39,6 +39,7 @@
 | 为 DataEngine 作业选择整理、分类、检测或分割后端 | agent-data-engine | agent-data_engine | [使用手册](engine/tools/1-DataEngine/GUIDE.md) |
 | 用 SmartImage 做图片描述、目标定位、标注分级和漏标分析 | agent-smart-image | agent-smart_image | [使用手册](engine/tools/0-General/0-SmartImage/GUIDE.md) |
 | 把指定上游功能移植到目标算法仓 | agent-source-adapt | agent-source_adapt | [基础能力](.agents/capabilities/engineering/source_adapt/CAPABILITY.md) |
+| 项目文档、环境说明、AGENTS.md 与部署指南 | standard-project-docs | standard-project-docs | [规范](.agents/standards/documentation/readme.md) |
 | 编写仓内工具、模块或算法的操作 README | standard-create-readme | standard-create_readme | [规范](.agents/standards/documentation/readme.md) |
 | 编写面向 Git 仓库首页的项目介绍 | standard-create-readme-git | standard-create_readme_git | [规范](.agents/standards/documentation/readme-git.md) |
 | 编写团队 Python 工具或批处理脚本 | standard-create-script | standard-create_script | [规范](.agents/standards/python/script.md) |

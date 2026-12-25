@@ -34,7 +34,7 @@
 ## 0 何时读
 
   - **触发**：建立 Agent-demo、补三槽、写算法仓 `0-Agent-demo/SKILL.md`，或 `standard-project_merge` 做到 QuickStart 之后。用户说「整理一下项目」「合并项目」「整理项目结构」时，合并技能必须先来读本手册。
-  - **不在这里**：开训、验证、推理走 `engine/workflows/experiment-train_eval_infer/WORKFLOW.md`。YOLOE 开集的数据文件名走该技能 [§3.1]，不在本手册展开。工作区指导的写法在 [§5]。
+  - **不在这里**：开训、验证、推理走 `engine/tools/references/experiment-train_eval_infer.md`。YOLOE 开集的数据文件名走该技能 [§3.1]，不在本手册展开。工作区指导的写法在 [§5]。
   - **前置：先确认仓库有 git 基线**。建槽要往仓里写 `0-Agent-demo/`、`config/`、`data/`，没有基线这些改动不可回滚。动手前先按 `.cursor/capabilities/engineering/git_repository/CAPABILITY.md` §0 核一遍：`git rev-parse --is-inside-work-tree` 返回 `true`，且 `git log --oneline` 至少一条。
     - 没有基线：先按该技能 §1 → §3 建基线，再回来建槽。
     - 有仓但 `0-Agent-demo/` 已被跟踪：先按 §1.1 把它写进 `.gitignore` 再动手，不要接着往里写文件。

@@ -14,9 +14,9 @@
 ## 2 必读入口（对上再执行，禁止凭记忆跑叶子）
 
   - `engine/tools/1-DataEngine/GUIDE.md` — 数据引擎总调度
-  - `engine/workflows/annotation-pyramid_label/WORKFLOW.md` — 金字塔扩标
+  - `engine/tools/references/annotation-pyramid_label.md` — 金字塔扩标
   - `engine/tools/0-General/0-SmartImage/GUIDE.md` — 识图、定档、补标、调整
-  - `engine/workflows/annotation-box_relabel/WORKFLOW.md` — 裁框改类
+  - `engine/tools/references/annotation-box_relabel.md` — 裁框改类
   - 闸门 / SSH：`.dsh/capabilities/infrastructure/leaf_run/CAPABILITY.md`、`.dsh/capabilities/infrastructure/remote_transfer/CAPABILITY.md`。缺 Python 环境停回组长。
 
   仅 vision-* 是技能。能力与业务卡直接 Read。决策用 DSH 的 `skill` 工具按名字加载，或直接 Read `.dsh/skills/<名字>/SKILL.md`。

@@ -127,8 +127,8 @@ bash 0-QuickStart/1-inference.sh
 | 要做的事 | 走哪个 |
 | --- | --- |
 | 准备数据 | `engine/tools/1-DataEngine/GUIDE.md` 的 organize，或 `1-data-process/` |
-| 训练 | `engine/workflows/experiment-train_eval_infer/WORKFLOW.md` 的 `_demo_train` 槽 |
-| 推理 / 评估 | `engine/workflows/experiment-train_eval_infer/WORKFLOW.md` 的 `_demo_infer` / `_demo_eval` |
+| 训练 | `engine/tools/references/experiment-train_eval_infer.md` 的 `_demo_train` 槽 |
+| 推理 / 评估 | `engine/tools/references/experiment-train_eval_infer.md` 的 `_demo_infer` / `_demo_eval` |
 | 预标 | `engine/tools/1-DataEngine/GUIDE.md` |
 | 看这台机器上它在哪 | `workarea/env-<主机>/projects.md` |
 

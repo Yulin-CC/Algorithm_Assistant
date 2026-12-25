@@ -51,7 +51,7 @@ python -c "from ultralytics import YOLO; m = YOLO('yolo26n.pt'); print('OK')"
 
 | 要做的事 | 走哪个 |
 | --- | --- |
-| 训练 / 推理 / 评估 | `engine/workflows/experiment-train_eval_infer/WORKFLOW.md` |
+| 训练 / 推理 / 评估 | `engine/tools/references/experiment-train_eval_infer.md` |
 | 场景文字 OCR | `0-QuickStart/4-ocr.sh`，说明在 `z_others/ocr-port.md` |
 | 预标 | `engine/tools/1-DataEngine/GUIDE.md` 的 yolo26 叶 |
 

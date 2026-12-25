@@ -253,7 +253,7 @@ flowchart TD
 ## 📚 6 专业决策、基础能力与业务卡
 
 组长按[路由表](AGENTS.md)选择 vision-project、vision-data、vision-annotation、vision-train、vision-eval 或 vision-ops。数据工程师兼标注。旧名用于查表。
-[工程规范](.dsh/standards/README.md)保留本地快照；基础能力在 `.dsh/capabilities/`，业务卡在[业务卡索引](engine/workflows/README.md)，负责串联工具、确认和恢复。只审核已有伪框类别走 [类别审核](engine/workflows/annotation-pseudo_label_verify/WORKFLOW.md)。
+[工程规范](.dsh/standards/README.md)保留本地快照；基础能力在 `.dsh/capabilities/`，业务卡在[业务卡索引](engine/workflows/README.md)，负责串联工具、确认和恢复。只审核已有伪框类别走 [类别审核](engine/workflows/clean-class/WORKFLOW.md)。
 
 目录名与 YAML `name` 一致，都用连字符，例如 `vision-annotation`。加载用 DSH 的 `skill` 工具按名字取，也可以直接 Read `.dsh/skills/<名字>/SKILL.md`。
 

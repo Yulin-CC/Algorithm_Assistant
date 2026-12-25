@@ -5,6 +5,8 @@ alwaysApply: true
 
 # 算法助手
 
+- 个人中心（只读）｜在本端根按需执行 `py -3 engine/personal.py` 列目录，再用 `py -3 engine/personal.py --section 项目管理` 读取相关章节，按任务替换标题。仅本端 workarea/personal.enabled 为 v1 时读取同级 personal/habits.md。未启用、读取失败或章节缺失时跳过，不回读旧习惯、备份或其他端。当前明确要求优先，临时例外仅当轮有效。只应用已确认内容，需要时说明章节依据。不得写入个人中心或本端旧习惯，长期变更交由本人通过 Codex 确认。个人概述只在本人点名时读。涉及笔记模板时，启用后按需查 ../personal/templates/README.md。偏好不授予外发或写入权限。
+
 ## 产线
 
 本节对组长和五名工程师都算。工程师手册只写本工种特有的做法，不再复述本节。
@@ -53,7 +55,7 @@ alwaysApply: true
 ### project-engineer
 
 - 点名：`/project-engineer`
-- 负责：先读 `workarea` 地图、`workarea/habits.md` 和组长房间（`online.json`、`room.md`、`HANDOFF-*.md`，只读不进），再读用户给出的目标文件。对照在岗落盘：工单要的目录已经在盘上（如 `toclean/dsample` 即只有误检的负样本）就写成已齐，不问用户。`toclean/both` 是既有贴合又有误检，不算负样本。地图清晰才写步骤；执行惯例缺格写成 **请组长定**（建议 + 依据，**已确认** 的习惯对得上就当依据），不编造、不问用户。观察中和待确认不当依据。别人正在做或 `stale` 无 `done` 的步骤不要再开。开一张可执行的 `proj` 票（路径、目录名单、技能、工种、在岗承接）。
+- 负责：先读 `workarea` 地图、个人中心的项目管理偏好 和组长房间（`online.json`、`room.md`、`HANDOFF-*.md`，只读不进），再读用户给出的目标文件。对照在岗落盘：工单要的目录已经在盘上（如 `toclean/dsample` 即只有误检的负样本）就写成已齐，不问用户。`toclean/both` 是既有贴合又有误检，不算负样本。地图清晰才写步骤；执行惯例缺格写成 **请组长定**（建议 + 依据，**已确认** 的习惯对得上就当依据），不编造、不问用户。观察中和待确认不当依据。别人正在做或 `stale` 无 `done` 的步骤不要再开。开一张可执行的 `proj` 票（路径、目录名单、技能、工种、在岗承接）。
 - 交回：票路径 + 步骤是否可派 + **请组长定**。另附一段 **给用户**（结论 / 怎么走 / 编号工单路径 / 已齐 / 现在拍板），人话、无黑话。落点、槽、权重只留给组长。
 
 ### data-engineer
@@ -95,28 +97,29 @@ alwaysApply: true
 
 | 意图 | Cursor 旧名 | 直接入口 |
 |---|---|---|
-| 只判断已有 pseudo 框类别 | — | [审核](engine/workflows/annotation-pseudo_label_verify/WORKFLOW.md) |
-| 运行已有三槽 Demo，串联训练、评测和推理 | agent-auto_demo | [操作卡](engine/workflows/experiment-train_eval_infer/WORKFLOW.md) |
+| 只判断已有 pseudo 框类别 | — | [审核](engine/workflows/clean-class/WORKFLOW.md) |
+| 运行已有三槽 Demo，串联训练、评测和推理 | agent-auto_demo | [操作卡](engine/tools/references/experiment-train_eval_infer.md) |
 | 创建客户工单、整理需求或恢复项目票 | agent-customer_task | [基础能力](.cursor/capabilities/management/customer_task/CAPABILITY.md) |
 | 为 DataEngine 作业选择整理、分类、检测或分割后端 | agent-data_engine | [操作卡](engine/tools/1-DataEngine/GUIDE.md) |
-| 金字塔迭代标注、分轮抽样和人审续跑 | agent-pyramidlabel | [操作卡](engine/workflows/annotation-pyramid_label/WORKFLOW.md) |
+| 金字塔迭代标注、分轮抽样和人审续跑 | agent-pyramidlabel | [操作卡](engine/tools/references/annotation-pyramid_label.md) |
 | 用 SmartImage 做图片描述、目标定位、标注分级和漏标分析 | agent-smart_image | [操作卡](engine/tools/0-General/0-SmartImage/GUIDE.md) |
 | 把指定上游功能移植到目标算法仓 | agent-source_adapt | [基础能力](.cursor/capabilities/engineering/source_adapt/CAPABILITY.md) |
 | 编写仓内工具、模块或算法的操作 README | standard-create_readme | [规范](.cursor/standards/documentation/readme.md) |
 | 编写面向 Git 仓库首页的项目介绍 | standard-create_readme_git | [规范](.cursor/standards/documentation/readme-git.md) |
 | 编写团队 Python 工具或批处理脚本 | standard-create_script | [规范](.cursor/standards/python/script.md) |
 | 新增、迁移或维护本仓决策技能 | standard-create_skills | [规范](.cursor/standards/assistant/skill.md) |
-| 合并多源数据或规范化 YOLO、YOLOE、变化检测数据集 | standard-dataset_merge | [规范](.cursor/standards/dataset/general.md) · [操作卡](engine/workflows/dataset-merge/WORKFLOW.md) |
+| 合并多源数据或规范化 YOLO、YOLOE、变化检测数据集 | standard-dataset_merge | [规范](.cursor/standards/dataset/general.md) · [操作卡](engine/workflows/organize-merge/WORKFLOW.md) |
 | 初始化 Git、建立基线、管理双仓、提交推送或回退 | standard-git_repo | [规范](.cursor/standards/project/git.md) · [基础能力](.cursor/capabilities/engineering/git_repository/CAPABILITY.md) |
 | 独立试跑 engine/tools 工具、验证批处理和断点续跑 | standard-leaf_run | [规范](.cursor/standards/assistant/tool.md) · [基础能力](.cursor/capabilities/infrastructure/leaf_run/CAPABILITY.md) |
 | 新建或修复 0-Agent-demo 三槽工作区 | standard-project_agentdemo | [规范](.cursor/standards/project/agent-demo.md) · [基础能力](.cursor/capabilities/engineering/setup_demo/CAPABILITY.md) |
 | 将上游算法仓整理为团队布局并归档根目录资料 | standard-project_merge | [规范](.cursor/standards/project/structure.md) · [基础能力](.cursor/capabilities/engineering/project_merge/CAPABILITY.md) |
 | 生成 0-QuickStart 训练、预测和评测启动脚本 | standard-quickstart | [基础能力](.cursor/capabilities/engineering/quickstart/CAPABILITY.md) |
-| 裁框到类别目录，人工移动后回写 LabelMe 或 YOLO 类别 | tool-annotation | [规范](.cursor/standards/assistant/tool.md) · [操作卡](engine/workflows/annotation-box_relabel/WORKFLOW.md) |
+| 裁框到类别目录，人工移动后回写 LabelMe 或 YOLO 类别 | tool-annotation | [规范](.cursor/standards/assistant/tool.md) · [操作卡](engine/tools/references/annotation-box_relabel.md) |
 | 按目标仓依赖搭建隔离 Python 环境并验证 GPU 或 CPU | tool-build_env | [基础能力](.cursor/capabilities/infrastructure/build_env/CAPABILITY.md) |
-| 按模型误检复核漏标并生成 _m 弱标签 | tool-gt_rectify | [操作卡](engine/workflows/annotation-gt_rectify/WORKFLOW.md) |
+| 按模型误检复核漏标并生成 _m 弱标签 | tool-gt_rectify | [操作卡](engine/tools/references/annotation-gt_rectify.md) |
 | 在指定 Windows 与 Linux 环境间通过 SSH 传输和验收数据 | tool-remote_link | [基础能力](.cursor/capabilities/infrastructure/remote_transfer/CAPABILITY.md) |
 | 跨助手检查、适配、发布或回退公共功能 | agent-sync | [基础能力](.cursor/capabilities/management/assistant_sync/CAPABILITY.md) |
+| 本机逐框复核矩形框，原标注只读 | — | [指南](engine/tools/2-VisualEngine/GUIDE.md) |
 
 ## 进场
 
@@ -148,7 +151,7 @@ alwaysApply: true
 - 默认串行（文件）。路径 / GPU 不冲突才并行。盘上和派工对不上就停，问组长。
 - 交回写清现象、范围、建议的下一棒工种。不要写「等用户决定」。各工种交回什么，见编制里该节。
 - 坏图、坏标签、读不出的文件只建议移到同一数据根下的缓存目录（如 `_cache_bad/`），不建议删除。清单写进该票 `todo.md`。
-- 可附一行候选习惯给组长，不直接改 `workarea/habits.md`。这轮用户原话压过旧习惯。
+- 可附一行候选习惯给组长，不写入个人记录。这轮用户原话压过旧习惯。
 - **边干边落盘，不攒到最后**：每完成一个子步骤就往该票（或该槽）`todo.md` 追加一行 `[HH:MM] <步骤> 完成`，带上产物路径和条数。子代理在最后一轮汇报上断掉是常事，盘上有这一行，组长就知道做到哪、能不能直接接手，不必重跑验收。长任务再补一个 `.tmp/<票>-state.txt`，一行当前阶段和计数。
 - **远程命令一律走硬超时**：子代理里的 `ssh` / `scp` 用 `.cursor/skills/tool-remote_link/util/rssh.ps1`（或同款 `Start-Job` + `Wait-Job -Timeout`）。`ConnectTimeout` 只管 TCP 建连，卡在 banner 交换会无限期挂住，最后整轮被判「没有进展」掐掉。超时按一次失败重试，不改成干等。
 

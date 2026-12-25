@@ -85,7 +85,7 @@ python -c "import torch; print('torch', torch.__version__); print('cuda', torch.
 
 | 要做的事 | 走哪个 |
 | --- | --- |
-| 训练 / 推理 | `engine/workflows/experiment-train_eval_infer/WORKFLOW.md` |
+| 训练 / 推理 | `engine/tools/references/experiment-train_eval_infer.md` |
 | 起 vLLM 服务（Qwen / GroundingPI） | [vllm.md](vllm.md) |
 | 权重从哪拉 | [vllm.md](vllm.md) §4 |
 | 服务端口与模型名 | `engine/server/services/qwen.md` |

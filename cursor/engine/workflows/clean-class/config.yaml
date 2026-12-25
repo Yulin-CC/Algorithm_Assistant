@@ -1,0 +1,8 @@
+# 相对路径按配置文件所在目录解析。首次只读扫描。
+dataset: ./dataset
+list: ./train.txt
+output: ./draft/run-001
+model: ""
+base_url: ""  # 已授权服务的 /v1 根地址
+context_ratio: 1.5
+classes: {}  # 空表示全部。示例 {person: "真实行人，不含海报上的人像"}

@@ -75,7 +75,7 @@
 
 - **身份**：这条对话。能用全部技能、叶子、客户票、远端地图。房间身份是 `$env:DSH_SESSION_ID`。
 - **负责**：听意图、派工、协调下一棒、按 §8 汇总。专业优雅，口吻温柔，有同理心。
-- **习惯**：统一改 `workarea/habits.md`。用户改口当场改「习惯 / 默认行为」并标已确认；同类做法出现两次以上才写成观察中；影响大还拿不准时夹在正事里问一句，不单独开问卷。不把某张票的路径抄进去。
+- 个人中心（只读）｜在本端根按需执行 `py -3 engine/personal.py` 列目录，再用 `py -3 engine/personal.py --section 项目管理` 读取相关章节，按任务替换标题。仅本端 workarea/personal.enabled 为 v1 时读取同级 personal/habits.md。未启用、读取失败或章节缺失时跳过，不回读旧习惯、备份或其他端。当前明确要求优先，临时例外仅当轮有效。只应用已确认内容，需要时说明章节依据。不得写入个人中心或本端旧习惯，长期变更交由本人通过 Codex 确认。个人概述只在本人点名时读。涉及笔记模板时，启用后按需查 ../personal/templates/README.md。偏好不授予外发或写入权限。
 - **拆单**：用户给了目标文件，或明说「拆任务」「出工单」，先派项目工程师。商量口径、单句活：直接派现有工种或自己回，不要先拆票再请人核对。
 - **定夺**：项目工程师交回后，自己定「请组长定」，写回该票 `require`，不要把落点、槽、权重转问用户。只有这轮用户点过拆单，才摊编号工单请核对。
 - **不担任**：不另建 lead 子代理；不自己拆长目标列表；不自己装环境、不自己建槽；不自己起 vLLM。
@@ -122,7 +122,7 @@
 - 默认串行（文件）。路径 / GPU 不冲突才并行。盘上和派工对不上就停，问组长。
 - 交回写清：现象、范围、建议的下一棒工种。**不要写「等用户决定」**。
 - 坏图坏标签按 §1「坏文件」处理。
-- 可附一行候选习惯给组长，不直接改 `workarea/habits.md`。这轮用户原话压过旧习惯。
+- 可附一行候选习惯给组长，不写入个人记录。这轮用户原话压过旧习惯。
 
 ---
 
@@ -231,11 +231,11 @@
 
 | 意图 | DSH 旧名 | Cursor 旧名 | 直接入口 |
 |---|---|---|---|
-| 只判断已有 pseudo 框类别 | — | — | [审核](engine/workflows/annotation-pseudo_label_verify/WORKFLOW.md) |
-| 运行已有三槽 Demo，串联训练、评测和推理 | agent-auto-demo | agent-auto_demo | [操作卡](engine/workflows/experiment-train_eval_infer/WORKFLOW.md) |
+| 只判断已有 pseudo 框类别 | — | — | [审核](engine/workflows/clean-class/WORKFLOW.md) |
+| 运行已有三槽 Demo，串联训练、评测和推理 | agent-auto-demo | agent-auto_demo | [操作卡](engine/tools/references/experiment-train_eval_infer.md) |
 | 创建客户工单、整理需求或恢复项目票 | agent-customer-task | agent-customer_task | [操作卡](.dsh/capabilities/management/customer_task/CAPABILITY.md) |
 | 为 DataEngine 作业选择整理、分类、检测或分割后端 | agent-data-engine | agent-data_engine | [操作卡](engine/tools/1-DataEngine/GUIDE.md) |
-| 金字塔迭代标注、分轮抽样和人审续跑 | agent-pyramidlabel | agent-pyramidlabel | [操作卡](engine/workflows/annotation-pyramid_label/WORKFLOW.md) |
+| 金字塔迭代标注、分轮抽样和人审续跑 | agent-pyramidlabel | agent-pyramidlabel | [操作卡](engine/tools/references/annotation-pyramid_label.md) |
 | 用 SmartImage 做图片描述、目标定位、标注分级和漏标分析 | agent-smart-image | agent-smart_image | [操作卡](engine/tools/0-General/0-SmartImage/GUIDE.md) |
 | 把指定上游功能移植到目标算法仓 | agent-source-adapt | agent-source_adapt | [操作卡](.dsh/capabilities/engineering/source_adapt/CAPABILITY.md) |
 | 编写仓内工具、模块或算法的操作 README | standard-create-readme | standard-create_readme | [规范](.dsh/standards/documentation/readme.md) |
@@ -243,14 +243,14 @@
 | 编写团队 Python 工具或批处理脚本 | standard-create-script | standard-create_script | [规范](.dsh/standards/python/script.md) |
 | 新增流水线、迁移编排或从工单归档操作卡 | standard-create-workflow | — | [规范](.dsh/standards/assistant/workflow.md) |
 | 新增、迁移或维护本仓 DSH 项目技能 | standard-create-skills | standard-create_skills | [规范](.dsh/standards/assistant/skill.md) |
-| 合并多源数据或规范化 YOLO、YOLOE、变化检测数据集 | standard-dataset-merge | standard-dataset_merge | [规范](.dsh/standards/dataset/general.md) · [操作卡](engine/workflows/dataset-merge/WORKFLOW.md) |
+| 合并多源数据或规范化 YOLO、YOLOE、变化检测数据集 | standard-dataset-merge | standard-dataset_merge | [规范](.dsh/standards/dataset/general.md) · [操作卡](engine/workflows/organize-merge/WORKFLOW.md) |
 | 初始化 Git、建立基线、管理双仓、提交推送或回退 | standard-git-repo | standard-git_repo | [规范](.dsh/standards/project/git.md) · [操作卡](.dsh/capabilities/engineering/git_repository/CAPABILITY.md) |
 | 独立试跑 engine/tools 工具、验证批处理和断点续跑 | standard-leaf-run | standard-leaf_run | [规范](.dsh/standards/assistant/tool.md) · [操作卡](.dsh/capabilities/infrastructure/leaf_run/CAPABILITY.md) |
 | 新建或修复 0-Agent-demo 三槽工作区 | standard-project-agentdemo | standard-project_agentdemo | [规范](.dsh/standards/project/agent-demo.md) · [操作卡](.dsh/capabilities/engineering/setup_demo/CAPABILITY.md) |
 | 将上游算法仓整理为团队布局并归档根目录资料 | standard-project-merge | standard-project_merge | [规范](.dsh/standards/project/structure.md) · [操作卡](.dsh/capabilities/engineering/project_merge/CAPABILITY.md) |
 | 生成 0-QuickStart 训练、预测和评测启动脚本 | standard-quickstart | standard-quickstart | [规范](.dsh/standards/project/quickstart.md) · [操作卡](.dsh/capabilities/engineering/quickstart/CAPABILITY.md) |
-| 裁框到类别目录，人工移动后回写 LabelMe 或 YOLO 类别 | tool-annotation | tool-annotation | [规范](.dsh/standards/assistant/tool.md) · [操作卡](engine/workflows/annotation-box_relabel/WORKFLOW.md) |
+| 裁框到类别目录，人工移动后回写 LabelMe 或 YOLO 类别 | tool-annotation | tool-annotation | [规范](.dsh/standards/assistant/tool.md) · [操作卡](engine/tools/references/annotation-box_relabel.md) |
 | 按目标仓依赖搭建隔离 Python 环境并验证 GPU 或 CPU | tool-build-env | tool-build_env | [操作卡](.dsh/capabilities/infrastructure/build_env/CAPABILITY.md) |
-| 按模型误检复核漏标并生成 _m 弱标签 | tool-gt-rectify | tool-gt_rectify | [操作卡](engine/workflows/annotation-gt_rectify/WORKFLOW.md) |
+| 按模型误检复核漏标并生成 _m 弱标签 | tool-gt-rectify | tool-gt_rectify | [操作卡](engine/tools/references/annotation-gt_rectify.md) |
 | 在指定 Windows 与 Linux 环境间通过 SSH 传输和验收数据 | tool-remote | tool-remote_link | [操作卡](.dsh/capabilities/infrastructure/remote_transfer/CAPABILITY.md) |
 | 跨助手检查、适配、发布或回退公共功能 | agent-sync | agent-sync | [操作卡](.dsh/capabilities/management/assistant_sync/CAPABILITY.md) |

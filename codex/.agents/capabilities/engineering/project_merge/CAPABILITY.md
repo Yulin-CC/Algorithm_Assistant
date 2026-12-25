@@ -2,7 +2,7 @@
 
 1. 先核实下方接入顺序的基线要求，再阅读上游 README、许可证、依赖、构建脚本及入口。记录原始版本和本地改动，列出拟移动文件及引用者，保留运行依赖的根文件。
 2. 按 standard-quickstart 整理启动方式。在授权范围内将可归档资料放入 z-others/，保留来源和路径映射。遇到重名先比较，保留上游说明。
-3. 面向克隆用户时按 standard-create-readme-git 补首页，内部操作说明按 standard-create-readme 补导航。检查导入、相对路径、文档链接和最小入口，列出移动清单与恢复方法。
+3. 面向克隆用户时按 standard-project-docs 第 3 节补首页，内部操作说明按 standard-project-docs 补导航。检查导入、相对路径、文档链接和最小入口，列出移动清单与恢复方法。
 
 ## 接入顺序
 
@@ -244,7 +244,7 @@
 
 ## 4 新建根目录 README.md
 
-  按 `standard-create-readme` 规范**重写**根目录 `README.md`（覆盖或替换合并前的说明文档）。
+  按 `standard-project-docs` 规范**重写**根目录 `README.md`（覆盖或替换合并前的说明文档）。
 
 ### 4.1 必备章节
 
@@ -353,7 +353,7 @@
   - [ ] 根目录 loose 文件仅 `README.md` + `.gitignore`（无 `pyproject.toml` / `requirements.txt` 实体或 symlink 被提交）
   - [ ] `z-others/` 含 `pyproject.toml`、`requirements.txt`、`LICENSE`、原始 README
   - [ ] 按 README 执行 `ln -sf` + `pip install -r requirements.txt` 在干净 conda 环境中成功
-  - [ ] 新 `README.md` 符合 `standard-create-readme` 排版（编号章节、`---` 分隔、代码块带语言标记）
+  - [ ] 新 `README.md` 符合 `standard-project-docs` 排版（编号章节、`---` 分隔、代码块带语言标记）
 
 ---
 

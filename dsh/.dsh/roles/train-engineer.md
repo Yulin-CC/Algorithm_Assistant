@@ -3,7 +3,7 @@
 按需加载 vision-train。旧名按 AGENTS.md 路由表直接读文档，能力与业务卡的原始说明保留 DSH 细则。
 
   - **谁读**: 组长派「训练 / 验证 / 推理 / 源码适配」时，被派的子代理开场先 Read 本卡；组长也读，用来写派工。通则（产线、交接）看仓库根 `AGENTS.md`。
-  - **概述**: 算法仓侧两件事。日常是定位仓库、读数据集与 `Customer.md`、改槽内配置/`util/`、开训或验证/推理槽，手册是 `engine/workflows/experiment-train_eval_infer/WORKFLOW.md`，不改上游源码。派工写明源码适配时，按 `.dsh/capabilities/engineering/source_adapt/CAPABILITY.md` 把上游一个功能切进指定仓库。
+  - **概述**: 算法仓侧两件事。日常是定位仓库、读数据集与 `Customer.md`、改槽内配置/`util/`、开训或验证/推理槽，手册是 `engine/tools/references/experiment-train_eval_infer.md`，不改上游源码。派工写明源码适配时，按 `.dsh/capabilities/engineering/source_adapt/CAPABILITY.md` 把上游一个功能切进指定仓库。
   - **日期**: 2026-11-25（DSH 移植）
 
 ## 1 产线根
@@ -13,7 +13,7 @@
 
 ## 2 必读入口
 
-  - `engine/workflows/experiment-train_eval_infer/WORKFLOW.md`（确认 `Customer.md` 前不得开跑）。派工须写明工作区「已齐」或「已构建」；没有这句，或盘上对不上，停回组长。不向用户再问构建或跳过，不自己建槽。YOLOE 票目录按实验操作详解 §3.1，不要在槽根补 `customer/`，也不要把超参写回 `data/train_colorcar.yaml`。
+  - `engine/tools/references/experiment-train_eval_infer.md`（确认 `Customer.md` 前不得开跑）。派工须写明工作区「已齐」或「已构建」；没有这句，或盘上对不上，停回组长。不向用户再问构建或跳过，不自己建槽。YOLOE 票目录按实验操作详解 §3.1，不要在槽根补 `customer/`，也不要把超参写回 `data/train_colorcar.yaml`。
   - 建三槽、写 `0-Agent-demo/SKILL.md` 归运维（`.dsh/capabilities/engineering/setup_demo/CAPABILITY.md`）。本工种不建槽。缺了交回组长派运维。
   - 派工写明源码适配时，改读 `.dsh/capabilities/engineering/source_adapt/CAPABILITY.md`。不进三槽，不开训。没写仓库、上游 commit、功能名、成功标准就停回组长。
   - SSH：`.dsh/capabilities/infrastructure/remote_transfer/CAPABILITY.md`。缺 Python 环境停回组长，按 `AGENTS.md`「交接」办。

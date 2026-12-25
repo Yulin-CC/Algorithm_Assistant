@@ -283,6 +283,7 @@ flowchart TD
 | 🎯 检测 / 分割 | WeVisOne-VL | `2-Image-DetSeg/wevisone` | ✅ 已接线，用户点名；分割再交 Triton SAM |
 | 🔍 识图 / 定档 / 过滤 / 补标 / 调整 | Qwen + SAM | `0-General/0-SmartImage/qwen` | 走 `smart_image` 操作卡。默认 Qwen |
 | 🔍 OCR / 点 / 指代 | WeVisOne-VL | `0-General/0-SmartImage/wevisone` | 点名 WeVisOne；掩膜仍 Triton SAM |
+| 矩形框复核 | 本机 | `2-VisualEngine` | 原标注只读，决定写到数据集外 |
 | 📭 Grounding 数据集 | YOLOE / SAM3 / Qwen | `3-GD` / `4-GD` / `5-GD` | 占位，未接线 |
 
 ---

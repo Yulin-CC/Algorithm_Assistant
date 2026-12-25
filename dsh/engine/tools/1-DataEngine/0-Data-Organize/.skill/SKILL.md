@@ -82,7 +82,7 @@ disable-model-invocation: true
 
 ### 3.1 弱标签矫正
 
-  由 `engine/workflows/annotation-gt_rectify/WORKFLOW.md` 调度。本叶只裁图、落盘和评测，不加载权重。
+  由 `engine/tools/references/annotation-gt_rectify.md` 调度。本叶只裁图、落盘和评测，不加载权重。
 
   | 工具 | 用途 |
   | --- | --- |

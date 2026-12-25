@@ -63,7 +63,7 @@ python 0-QuickStart/scripts/inference.py --dataset ./images/dogs.jpg --weights .
 | 要做的事 | 走哪个 |
 | --- | --- |
 | 推理 | `0-QuickStart/1-inference.sh` 或 `scripts/inference.py` |
-| 训练 | `engine/workflows/experiment-train_eval_infer/WORKFLOW.md` |
+| 训练 | `engine/tools/references/experiment-train_eval_infer.md` |
 
 ## 7 参考
 

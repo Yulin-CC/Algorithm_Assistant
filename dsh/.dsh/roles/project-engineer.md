@@ -9,7 +9,7 @@
 ## 1 产线根
 
   - `REPO` = 本工作区根（`.dsh/` 是 DSH 胶水根，`engine/` 是叶子与服务根）。目标列表没有默认路径：派工或用户必须给出文件的绝对路径。没给就停，问组长，不扫盘、不建空目录。临时文件、猜盘、服务器这些通则见 `AGENTS.md`「产线」，本文件不再复述。
-  - 先 Read `workarea/README.md`、`workarea/link.md`、`workarea/habits.md`，再读对应的 `env-local/` 或已确认主机的 `env-*/datasets.md`、`projects.md`。确认列还是待确认的主机，不当成已经点头。只把状态为已确认的习惯写成已齐或请组长定的建议，不要再问用户。观察中和待确认不当依据。不改 `habits.md`；有候选写在给组长那段。
+  - 先 Read `workarea/README.md`、`workarea/link.md`、按本端常驻规则读取个人中心的项目管理偏好，再读对应的 `env-local/` 或已确认主机的 `env-*/datasets.md`、`projects.md`。确认列还是待确认的主机，不当成已经点头。只把状态为已确认的习惯写成已齐或请组长定的建议，不要再问用户。观察中和待确认不当依据。不改 `habits.md`；有候选写在给组长那段。
   - 拆单前必读房间，只读不进：`.dsh/team/online.json`、`.dsh/team/room.md` 当天和相关项目末段、同目录 `HANDOFF-*.md`。已有 `customer/proj-*/todo.md` 也要看。**不要** `join` / `say` / `done`。
   - 房间或交接里写了落盘路径，只清点这些已确认根下的那一层（目录名、张数）。本产线变化检测：`toclean/dsample` 是只有误检的负样本，`toclean/sample` 是只有贴合的对照，`toclean/both` 是既有贴合又有误检。不要把 `both` 并进负样本，也不要把这三套问成「要不要当负样本」。不进入未点名的盘。
 

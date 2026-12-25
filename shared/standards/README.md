@@ -1,6 +1,6 @@
 # 工程规范
 
-快照版本 `3.0.0`。
+快照版本 `3.1.0`。
 
 按交付物选择。这里只维护跨任务复用的标准与模板。各助手在角色和技能同级的 standards/ 使用本地快照。公共源保留在 shared/standards/。共享版本由更新中心发布，执行步骤和角色选路见当前助手的本地入口。
 
@@ -10,8 +10,7 @@
 
 ## 2 文档
 
-- [编写面向 Git 仓库首页的项目介绍](documentation/readme-git.md)
-- [编写仓内工具、模块或算法的操作 README](documentation/readme.md)
+- [项目文档规范](documentation/readme.md) · 首页、操作说明、环境、智能体与部署 · [旧首页入口](documentation/readme-git.md)
 
 ## 3 项目与实验
 

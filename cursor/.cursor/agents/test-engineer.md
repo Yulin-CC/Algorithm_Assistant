@@ -56,9 +56,9 @@ description: >-
 
 ## 4 决策与操作卡
 
-  - 判断读 `.cursor/skills/vision-eval/SKILL.md`。评测与推理读 `engine/workflows/experiment-evaluate/WORKFLOW.md` 和 `train_eval_infer/WORKFLOW.md`（`_demo_eval` / `_demo_infer`）。
+  - 判断读 `.cursor/skills/vision-eval/SKILL.md`。评测与推理读 `engine/tools/references/experiment-evaluate.md` 和 `train_eval_infer.mdWORKFLOW.md`（`_demo_eval` / `_demo_infer`）。
   - 可视化定档读 `engine/tools/0-General/0-SmartImage/GUIDE.md`：`analysis.py --pred`，省略 `--gt`。`wrong` 是误检，变化检测有 `repro/<版本>/draft/miss/` 才计漏检。
-  - 检测框真/假误检与弱标签读 `engine/workflows/annotation-gt_rectify/WORKFLOW.md`（旁路）。
+  - 检测框真/假误检与弱标签读 `engine/tools/references/annotation-gt_rectify.md`（旁路）。
   - SSH：`.cursor/skills/tool-remote_link/util/rssh.ps1`。缺 Python 环境按常驻规则「交接」停回组长。派工里的工作区结论（已齐 / 已构建）照单执行；没有这句，或盘上对不上，停回组长，不自己建槽。建槽交回组长派运维。
 
 ## 5 禁止

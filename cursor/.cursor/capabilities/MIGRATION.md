@@ -4,10 +4,10 @@
 
 | 原技能 | 当前入口 | 来源与处理 |
 |---|---|---|
-| agent-auto-demo | [查看](../../engine/workflows/experiment-train_eval_infer/DETAILS.md) | DSH 正文，保留操作分支和模板 |
+| agent-auto-demo | [查看](../../engine/tools/references/experiment-train_eval_infer-details.md) | DSH 正文，保留操作分支和模板 |
 | agent-customer-task | [查看](management/customer_task/CAPABILITY.md) | DSH 正文，保留操作分支和模板 |
 | agent-data-engine | [查看](../../engine/tools/1-DataEngine/GUIDE.md) | DSH 正文，保留操作分支和模板 |
-| agent-pyramidlabel | [查看](../../engine/workflows/annotation-pyramid_label/DETAILS.md) | DSH 正文，保留操作分支和模板 |
+| agent-pyramidlabel | [查看](../../engine/tools/references/annotation-pyramid_label-details.md) | DSH 正文，保留操作分支和模板 |
 | agent-smart-image | [查看](../../engine/tools/0-General/0-SmartImage/GUIDE.md) | DSH 正文，保留操作分支和模板 |
 | agent-source-adapt | [查看](engineering/source_adapt/CAPABILITY.md) | DSH 正文，保留操作分支和模板 |
 | agent-sync | [查看](management/assistant_sync/CAPABILITY.md) | 现行同步手册覆盖旧命令，按本地协议执行 |
@@ -15,15 +15,15 @@
 | standard-create-readme-git | [查看](../standards/documentation/readme-git.md) | 比对原文并补齐通用规范，平台注册示例仅作参考 |
 | standard-create-script | [查看](../standards/python/script.md) | 比对原文并补齐通用规范，平台注册示例仅作参考 |
 | standard-create-skills | [查看](../standards/assistant/skill.md) | 比对原文并补齐通用规范，平台注册示例仅作参考 |
-| standard-dataset-merge | [查看](../../engine/workflows/dataset-merge/DETAILS.md) | DSH 正文，保留操作分支和模板 |
+| standard-dataset-merge | [查看](../../engine/workflows/organize-merge/DETAILS.md) | DSH 正文，保留操作分支和模板 |
 | standard-git-repo | [查看](engineering/git_repository/CAPABILITY.md) | Cursor 正文，保留操作分支和模板 |
 | standard-leaf-run | [查看](infrastructure/leaf_run/CAPABILITY.md) | DSH 正文，保留操作分支和模板 |
 | standard-project-agentdemo | [查看](engineering/setup_demo/CAPABILITY.md) | Cursor 正文，保留操作分支和模板 |
 | standard-project-merge | [查看](engineering/project_merge/CAPABILITY.md) | DSH 正文，保留操作分支和模板 |
 | standard-quickstart | [查看](engineering/quickstart/CAPABILITY.md) | DSH 正文，保留操作分支和模板 |
-| tool-annotation | [查看](../../engine/workflows/annotation-box_relabel/DETAILS.md) | DSH 正文，保留操作分支和模板 |
+| tool-annotation | [查看](../../engine/tools/references/annotation-box_relabel-details.md) | DSH 正文，保留操作分支和模板 |
 | tool-build-env | [查看](infrastructure/build_env/CAPABILITY.md) | Cursor 正文，保留操作分支和模板 |
-| tool-gt-rectify | [查看](../../engine/workflows/annotation-gt_rectify/DETAILS.md) | DSH 正文，保留操作分支和模板 |
+| tool-gt-rectify | [查看](../../engine/tools/references/annotation-gt_rectify-details.md) | DSH 正文，保留操作分支和模板 |
 | tool-remote | [查看](infrastructure/remote_transfer/CAPABILITY.md) | Cursor 正文，保留操作分支和模板，保留原生脚本，须显式传主机并检查清理范围 |
 
 附件随能力保存。Git 需求原文与远程脚本见对应手册。工作区、训练、评测、预标和伪框审核沿用 Codex 卡。历史版本选择与平台注册需按本端核实。

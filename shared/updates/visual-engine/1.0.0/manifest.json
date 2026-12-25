@@ -1,0 +1,12 @@
+{
+  "component": "visual-engine",
+  "version": "1.0.0",
+  "kind": "code",
+  "source": "codex",
+  "files": {
+    "engine/tools/2-VisualEngine/visual_engine.py": "e26805069abd78abd12d1bd70c3da7d594e54c70bc135e4fb1bdfb1bcd693e03",
+    "engine/tools/2-VisualEngine/visual_page.py": "6893bd9e01f9e63f72f5a734d0d945e016670c3f2b921f1428a540680c301fe8",
+    "engine/tools/2-VisualEngine/GUIDE.md": "27b4d3bee590ebd28848256d36dc30d21da45f8e31c2c2017d00d158b31efb7a"
+  },
+  "notes": "c406217e9f0007beb05345089c8f0419bd4267536faac9bbcd48006dfed93a19"
+}

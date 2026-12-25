@@ -1,3 +1,3 @@
-# 规范 3.0.0
+# 规范 3.1.0
 
-共享源仍在 shared/standards/。快照改至各端角色与技能同级，Codex 用 .agents/standards/，Cursor 用 .cursor/standards/，DSH 用 .dsh/standards/。保留原文件清单。更新前先 diff 旧版，备份并迁移唯一一份快照，旧根目录和新位置同时存在时停止核对。检查所有相对路径，版本和 18 文件应与发布版一致。旧版布局须按本地备份回退。
+合并首页和操作说明，新增环境、智能体、部署与验收要求。文件清单不变。readme.md 为正文，readme-git.md 保留兼容跳转。各端可将 standard-project-docs 及旧名指向对应章节，先 diff 再按需适配。检查索引、旧名和本地文档链接，回退时恢复 3.0.0 快照与本端路由。

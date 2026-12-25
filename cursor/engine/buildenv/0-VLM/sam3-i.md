@@ -53,7 +53,7 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 
 | 要做的事 | 走哪个 |
 | --- | --- |
-| 训练 / 推理 | `engine/workflows/experiment-train_eval_infer/WORKFLOW.md` |
+| 训练 / 推理 | `engine/tools/references/experiment-train_eval_infer.md` |
 
 ## 7 参考
 

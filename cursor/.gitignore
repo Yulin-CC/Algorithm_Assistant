@@ -7,3 +7,5 @@ workarea/.env
 
 # 客户票（本机工单，不进干净仓）
 customer/
+/workarea/personal.enabled
+/workarea/habits.md

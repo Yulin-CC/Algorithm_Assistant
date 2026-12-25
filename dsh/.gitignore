@@ -26,3 +26,5 @@ workarea/.env
 /workarea/env-*/map.json.tmp
 /workarea/env-*/README.md
 /.tmp/
+/workarea/personal.enabled
+/workarea/habits.md

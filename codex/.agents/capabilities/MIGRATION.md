@@ -10,7 +10,7 @@
 | agent-source-adapt | [查看](engineering/source_adapt/CAPABILITY.md) | DSH 正文，保留操作分支和模板 |
 | agent-sync | [查看](management/assistant_sync/CAPABILITY.md) | 现行同步手册覆盖旧命令，按本地协议执行 |
 | standard-create-readme | [查看](../standards/documentation/readme.md) | 比对原文并补齐通用规范，平台注册示例仅作参考 |
-| standard-create-readme-git | [查看](../standards/documentation/readme-git.md) | 比对原文并补齐通用规范，平台注册示例仅作参考 |
+| standard-create-readme-git | [查看](../standards/documentation/readme.md#git) | 比对原文并补齐通用规范，平台注册示例仅作参考 |
 | standard-create-script | [查看](../standards/python/script.md) | 比对原文并补齐通用规范，平台注册示例仅作参考 |
 | standard-create-skills | [查看](../standards/assistant/skill.md) | 比对原文并补齐通用规范，平台注册示例仅作参考 |
 | standard-dataset-merge | [查看](../../engine/workflows/organize-merge/DETAILS.md) | DSH 正文，保留操作分支和模板 |
